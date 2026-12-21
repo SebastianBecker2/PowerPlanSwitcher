@@ -87,6 +87,27 @@ internal static class SelectorMenuAppearance
             ? Color.Black
             : Color.White;
 
+    internal static Size FitIcon(Size icon, Size available)
+    {
+        if (icon.Width <= 0 || icon.Height <= 0
+            || available.Width <= 0 || available.Height <= 0)
+        {
+            return Size.Empty;
+        }
+
+        if (icon.Width <= available.Width && icon.Height <= available.Height)
+        {
+            return icon;
+        }
+
+        var scale = Math.Min(
+            (double)available.Width / icon.Width,
+            (double)available.Height / icon.Height);
+        return new Size(
+            Math.Max(1, (int)Math.Round(icon.Width * scale)),
+            Math.Max(1, (int)Math.Round(icon.Height * scale)));
+    }
+
     internal static Size FitMenuWindow(
         Size content,
         Size available,
