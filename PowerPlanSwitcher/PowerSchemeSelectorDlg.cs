@@ -17,7 +17,7 @@ public partial class PowerSchemeSelectorDlg : Form
     private static Color FAMOBColor =>
         ColorThemeHelper.GetActiveColorTheme() == ColorTheme.Light
         ? Color.White
-        : Color.Black;
+        : Color.FromArgb(0x70, 0x70, 0x70);
     private static Color TlpPowerSchemesBackColor =>
         ColorThemeHelper.GetActiveColorTheme() == ColorTheme.Light
         ? Color.Silver
