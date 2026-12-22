@@ -333,6 +333,42 @@
   <data name="SettingsDlg_BtnExportLog" xml:space="preserve">
     <value>导出日志为 zip</value>
   </data>
+  <data name="SettingsDlg_BtnExportSettings" xml:space="preserve">
+    <value>导出设置...</value>
+  </data>
+  <data name="SettingsDlg_BtnImportSettings" xml:space="preserve">
+    <value>导入设置...</value>
+  </data>
+  <data name="SettingsDlg_TitleExportSettings" xml:space="preserve">
+    <value>导出设置</value>
+  </data>
+  <data name="SettingsDlg_TitleImportSettings" xml:space="preserve">
+    <value>导入设置</value>
+  </data>
+  <data name="SettingsDlg_ExportSettingsFilter" xml:space="preserve">
+    <value>设置文件 (*.config)|*.config|所有文件 (*.*)|*.*</value>
+  </data>
+  <data name="SettingsDlg_ImportSettingsFilter" xml:space="preserve">
+    <value>设置文件 (*.config)|*.config|所有文件 (*.*)|*.*</value>
+  </data>
+  <data name="SettingsDlg_MsgImportConfirm" xml:space="preserve">
+    <value>导入设置将替换当前设置并重新启动 PowerPlanSwitcher。是否继续？</value>
+  </data>
+  <data name="SettingsDlg_MsgImportInvalidFile" xml:space="preserve">
+    <value>所选文件不是 PowerPlanSwitcher 设置导出文件。</value>
+  </data>
+  <data name="SettingsDlg_MsgExportFailed" xml:space="preserve">
+    <value>导出设置失败。</value>
+  </data>
+  <data name="SettingsDlg_MsgExportUnsavedChanges" xml:space="preserve">
+    <value>设置对话框中有未保存的更改。是否在导出前保存？选择“否”将导出上次保存的设置。</value>
+  </data>
+  <data name="SettingsDlg_MsgImportFailed" xml:space="preserve">
+    <value>导入设置失败。</value>
+  </data>
+  <data name="SettingsDlg_MsgImportRestart" xml:space="preserve">
+    <value>设置已导入。PowerPlanSwitcher 即将重新启动。</value>
+  </data>
   <data name="SettingsDlg_TitleOpenPowerPlanSettings" xml:space="preserve">
     <value>打开电源设置</value>
   </data>

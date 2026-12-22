@@ -105,6 +105,8 @@ namespace PowerPlanSwitcher
             ChbExtendedLogging = new CheckBox();
             BtnOpenLogFolder = new Button();
             BtnExportLog = new Button();
+            BtnExportSettings = new Button();
+            BtnImportSettings = new Button();
             TipHints = new ToolTip(components);
             ((System.ComponentModel.ISupportInitialize)DgvPowerSchemes).BeginInit();
             ((System.ComponentModel.ISupportInitialize)DgvRules).BeginInit();
@@ -984,6 +986,32 @@ namespace PowerPlanSwitcher
             BtnExportLog.UseVisualStyleBackColor = true;
             BtnExportLog.Click += BtnExportLog_Click;
             // 
+            // BtnExportSettings
+            // 
+            BtnExportSettings.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            BtnExportSettings.AutoSize = true;
+            BtnExportSettings.Location = new Point(12, 479);
+            BtnExportSettings.MinimumSize = new Size(110, 26);
+            BtnExportSettings.Name = "BtnExportSettings";
+            BtnExportSettings.Size = new Size(110, 26);
+            BtnExportSettings.TabIndex = 3;
+            BtnExportSettings.Text = "Export settings...";
+            BtnExportSettings.UseVisualStyleBackColor = true;
+            BtnExportSettings.Click += BtnExportSettings_Click;
+            // 
+            // BtnImportSettings
+            // 
+            BtnImportSettings.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            BtnImportSettings.AutoSize = true;
+            BtnImportSettings.Location = new Point(128, 479);
+            BtnImportSettings.MinimumSize = new Size(110, 26);
+            BtnImportSettings.Name = "BtnImportSettings";
+            BtnImportSettings.Size = new Size(110, 26);
+            BtnImportSettings.TabIndex = 4;
+            BtnImportSettings.Text = "Import settings...";
+            BtnImportSettings.UseVisualStyleBackColor = true;
+            BtnImportSettings.Click += BtnImportSettings_Click;
+            // 
             // TipHints
             // 
             TipHints.ShowAlways = true;
@@ -1000,6 +1028,8 @@ namespace PowerPlanSwitcher
             Controls.Add(TacSettingsCategories);
             Controls.Add(BtnCancel);
             Controls.Add(BtnOk);
+            Controls.Add(BtnImportSettings);
+            Controls.Add(BtnExportSettings);
             Icon = (Icon)resources.GetObject("$this.Icon");
             MinimumSize = new Size(721, 491);
             Name = "SettingsDlg";
@@ -1100,6 +1130,8 @@ namespace PowerPlanSwitcher
         private CheckBox ChbExtendedLogging;
         private Button BtnOpenLogFolder;
         private Button BtnExportLog;
+        private Button BtnExportSettings;
+        private Button BtnImportSettings;
         private PictureBox PibLoggingInfo;
         private ToolTip TipHints;
         private DataGridViewTextBoxColumn DgcRulePriority;

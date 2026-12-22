@@ -146,14 +146,22 @@ internal class ContextMenu : ContextMenuStrip
         button.Click += (_, _) =>
         {
             HotkeyManager.RemoveAllHotkeys();
+            var restartRequired = false;
             try
             {
                 using var dlg = SettingsDlgFactory();
                 _ = dlg.ShowDialog();
+                restartRequired = dlg.RestartRequired;
             }
             finally
             {
                 Program.RegisterHotkeys(HotkeyManager);
+            }
+
+            if (restartRequired)
+            {
+                Application.Restart();
+                Application.Exit();
             }
         };
 

@@ -986,6 +986,42 @@ namespace PowerPlanSwitcher.Translations {
         }
         
         /// <summary>
+        ///   查找类似 Export settings... 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_BtnExportSettings {
+            get {
+                return ResourceManager.GetString("SettingsDlg_BtnExportSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Import settings... 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_BtnImportSettings {
+            get {
+                return ResourceManager.GetString("SettingsDlg_BtnImportSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Settings files (*.config)|*.config|All files (*.*)|*.* 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_ExportSettingsFilter {
+            get {
+                return ResourceManager.GetString("SettingsDlg_ExportSettingsFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Settings files (*.config)|*.config|All files (*.*)|*.* 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_ImportSettingsFilter {
+            get {
+                return ResourceManager.GetString("SettingsDlg_ImportSettingsFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Open log folder 的本地化字符串。
         /// </summary>
         internal static string SettingsDlg_BtnOpenLogFolder {
@@ -1252,6 +1288,60 @@ namespace PowerPlanSwitcher.Translations {
         }
         
         /// <summary>
+        ///   查找类似 Failed to export settings. 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_MsgExportFailed {
+            get {
+                return ResourceManager.GetString("SettingsDlg_MsgExportFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The settings dialog has unsaved changes. Do you want to save them before exporting? Choose No to export the last saved settings. 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_MsgExportUnsavedChanges {
+            get {
+                return ResourceManager.GetString("SettingsDlg_MsgExportUnsavedChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Importing settings will replace the current settings and restart PowerPlanSwitcher. Continue? 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_MsgImportConfirm {
+            get {
+                return ResourceManager.GetString("SettingsDlg_MsgImportConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Failed to import settings. 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_MsgImportFailed {
+            get {
+                return ResourceManager.GetString("SettingsDlg_MsgImportFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The selected file is not a PowerPlanSwitcher settings export. 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_MsgImportInvalidFile {
+            get {
+                return ResourceManager.GetString("SettingsDlg_MsgImportInvalidFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Settings imported. PowerPlanSwitcher will now restart. 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_MsgImportRestart {
+            get {
+                return ResourceManager.GetString("SettingsDlg_MsgImportRestart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Hotkey already assigned to cycle through Power Plans.
         ///Do you want to rebind to &apos;{0}&apos;? 的本地化字符串。
         /// </summary>
@@ -1370,6 +1460,24 @@ namespace PowerPlanSwitcher.Translations {
         internal static string SettingsDlg_Title {
             get {
                 return ResourceManager.GetString("SettingsDlg_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Export settings 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_TitleExportSettings {
+            get {
+                return ResourceManager.GetString("SettingsDlg_TitleExportSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Import settings 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_TitleImportSettings {
+            get {
+                return ResourceManager.GetString("SettingsDlg_TitleImportSettings", resourceCulture);
             }
         }
         

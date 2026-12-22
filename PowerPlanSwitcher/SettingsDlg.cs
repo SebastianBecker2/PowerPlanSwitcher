@@ -9,6 +9,7 @@ using RuleManagement;
 using RuleManagement.Dto;
 using RuleManagement.Events;
 using RuleManagement.Rules;
+using Serilog;
 
 public partial class SettingsDlg : Form
 {
@@ -41,6 +42,7 @@ public partial class SettingsDlg : Form
     private PowerSchemeSelectorDlg? selectorPreview;
 
     public IEnumerable<IRuleDto> RuleDto => [.. Rules.Select(r => r.Dto)];
+    public bool RestartRequired { get; private set; }
     private IEnumerable<RuleWrapper> Rules { get; init; }
 
     private RuleManager RuleManager { get; init; }
@@ -153,23 +155,29 @@ public partial class SettingsDlg : Form
         ChbExtendedLogging.Text = Strings.SettingsDlg_ChbExtendedLogging;
         BtnOpenLogFolder.Text = Strings.SettingsDlg_BtnOpenLogFolder;
         BtnExportLog.Text = Strings.SettingsDlg_BtnExportLog;
+        BtnExportSettings.Text = Strings.SettingsDlg_BtnExportSettings;
+        BtnImportSettings.Text = Strings.SettingsDlg_BtnImportSettings;
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         UnsubscribeFromRuleTriggerChanges();
 
-        if (TacSettingsCategories.SelectedTab != TapOtherSettings)
+        if (!RestartRequired)
         {
-            Settings.Default.SettingsDlgSize = Size;
+            if (TacSettingsCategories.SelectedTab != TapOtherSettings)
+            {
+                Settings.Default.SettingsDlgSize = Size;
+            }
+            else
+            {
+                Settings.Default.SettingsDlgSize = SettingsDlgOriginalSize;
+            }
+            Settings.Default.SettingsDlgSelectedTabIndex =
+                TacSettingsCategories.SelectedIndex;
+            Settings.Default.Save();
         }
-        else
-        {
-            Settings.Default.SettingsDlgSize = SettingsDlgOriginalSize;
-        }
-        Settings.Default.SettingsDlgSelectedTabIndex =
-            TacSettingsCategories.SelectedIndex;
-        Settings.Default.Save();
+
         base.OnFormClosing(e);
     }
 
@@ -321,6 +329,12 @@ public partial class SettingsDlg : Form
 
     private void HandleBtnOkClick(object sender, EventArgs e)
     {
+        SaveDialogSettings();
+        DialogResult = DialogResult.OK;
+    }
+
+    private void SaveDialogSettings()
+    {
         // Update logging settings immediately to make sure we get all
         // log events from settings changes if it's activated.
         Program.UpdateLogLevelSwitch(ChbExtendedLogging.Checked);
@@ -383,8 +397,139 @@ public partial class SettingsDlg : Form
 
         Settings.Default.Save();
         ColorThemeHelper.ApplyToApplication();
+    }
 
-        DialogResult = DialogResult.OK;
+    internal bool HasUnsavedChanges()
+    {
+        if (PowerSchemesHaveUnsavedChanges()
+            || !RuleListsEqual(
+                [.. DgvRules.Rows
+                    .Cast<DataGridViewRow>()
+                    .Select(r => (r.Tag as RuleWrapper)!.Dto)],
+                [.. RuleManager.GetRules().Select(r => r.Dto)]))
+        {
+            return true;
+        }
+
+        var savedCycleHotkey = JsonConvert.DeserializeObject<Hotkey>(
+            Settings.Default.CyclePowerSchemeHotkey);
+        if (!Equals(LblCycleHotkey.Tag as Hotkey, savedCycleHotkey)
+            || RdbCycleVisible.Checked != Settings.Default.CycleOnlyVisible
+            || ChbExtendedLogging.Checked != Settings.Default.ExtendedLogging)
+        {
+            return true;
+        }
+
+        var themes = ColorThemeHelper.GetColorThemes();
+        var savedThemeIndex = themes.IndexOf(
+            ColorThemeHelper.GetSelectedColorTheme());
+        if (CmbColorTheme.SelectedIndex != (savedThemeIndex >= 0 ? savedThemeIndex : 0))
+        {
+            return true;
+        }
+
+        var locations = PopUpWindowLocationHelper.GetPopUpWindowLocations();
+        var savedLocationIndex = locations.IndexOf(
+            PopUpWindowLocationHelper.GetSelectedPopUpWindowLocation(
+                Settings.Default.PopUpWindowLocationGlobal));
+        if (CmbPopUpWindowGlobal.SelectedIndex
+            != (savedLocationIndex >= 0 ? savedLocationIndex : 0))
+        {
+            return true;
+        }
+
+        if (selectorMenuFont is null)
+        {
+            return false;
+        }
+
+        using var savedFont = SelectorMenuAppearance.CreateFont(
+            Settings.Default.SelectorMenuFont,
+            Font);
+        var savedColor = SelectorMenuAppearance.ParseTextColor(
+            Settings.Default.SelectorMenuFontColor);
+        return SelectorMenuAppearance.ToSetting(selectorMenuFont)
+                != SelectorMenuAppearance.ToSetting(savedFont)
+            || selectorMenuTextColor?.ToArgb() != savedColor?.ToArgb()
+            || (int)NudSelectorWidth.Value
+                != SelectorMenuAppearance.ClampWidth(
+                    Settings.Default.SelectorMenuWidth)
+            || (int)NudSelectorItemHeight.Value
+                != SelectorMenuAppearance.ClampItemHeight(
+                    Settings.Default.SelectorMenuItemHeight);
+    }
+
+    private bool PowerSchemesHaveUnsavedChanges()
+    {
+        var currentGuids = DgvPowerSchemes.Rows
+            .Cast<DataGridViewRow>()
+            .Select(row => (Guid)row.Tag!);
+        var savedGuids = PowerSchemeOrder.Apply(
+            powerSchemes,
+            scheme => scheme.guid,
+            guid => PowerSchemeSettings.GetSetting(guid)?.Order)
+            .Select(scheme => scheme.guid);
+        if (!currentGuids.SequenceEqual(savedGuids))
+        {
+            return true;
+        }
+
+        foreach (DataGridViewRow row in DgvPowerSchemes.Rows)
+        {
+            var schemeGuid = (Guid)row.Tag!;
+            var setting = PowerSchemeSettings.GetSetting(schemeGuid);
+            var savedVisible = setting is null || setting.Visible;
+            if ((bool)row.Cells["DgcVisible"].Value != savedVisible
+                || !SchemeIconsEqual(
+                    row.Cells["DgcIcon"].Value as Image,
+                    setting?.Icon)
+                || !Equals(
+                    row.Cells["DgcHotkey"].Tag as Hotkey,
+                    setting?.Hotkey))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal static bool RuleListsEqual(
+        IReadOnlyList<IRuleDto> left,
+        IReadOnlyList<IRuleDto> right)
+    {
+        if (left.Count != right.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < left.Count; index++)
+        {
+            if (left[index].GetType() != right[index].GetType()
+                || JsonConvert.SerializeObject(left[index])
+                    != JsonConvert.SerializeObject(right[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    internal static bool SchemeIconsEqual(Image? left, Image? right)
+    {
+        if (left is null || right is null)
+        {
+            return left is null && right is null;
+        }
+
+        using var leftNormalized = IconUtilities.NormalizeForPowerSchemeIcon(left);
+        using var rightNormalized = IconUtilities.NormalizeForPowerSchemeIcon(right);
+        using var leftStream = new MemoryStream();
+        using var rightStream = new MemoryStream();
+        leftNormalized.Save(leftStream, System.Drawing.Imaging.ImageFormat.Png);
+        rightNormalized.Save(rightStream, System.Drawing.Imaging.ImageFormat.Png);
+        return leftStream.ToArray().AsSpan().SequenceEqual(rightStream.ToArray());
     }
 
     private static DataGridViewRow RuleDtoToRow(IRuleDto dto) =>
@@ -849,6 +994,115 @@ public partial class SettingsDlg : Form
 
     private void BtnExportLog_Click(object sender, EventArgs e) =>
         Program.ExportLog();
+
+    private void BtnExportSettings_Click(object sender, EventArgs e)
+    {
+        if (HasUnsavedChanges())
+        {
+            var saveFirst = MessageBox.Show(
+                Strings.SettingsDlg_MsgExportUnsavedChanges,
+                Strings.SettingsDlg_TitleExportSettings,
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
+            if (saveFirst == DialogResult.Cancel)
+            {
+                return;
+            }
+
+            if (saveFirst == DialogResult.Yes)
+            {
+                SaveDialogSettings();
+            }
+        }
+
+        using var saveAsDlg = new SaveFileDialog
+        {
+            Title = Strings.SettingsDlg_TitleExportSettings,
+            Filter = Strings.SettingsDlg_ExportSettingsFilter,
+            FileName = "PowerPlanSwitcher-settings.config",
+            DefaultExt = "config",
+            AddExtension = true,
+            FilterIndex = 1,
+        };
+        if (saveAsDlg.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            SettingsTransfer.ExportCurrent(saveAsDlg.FileName);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to export settings.");
+            _ = MessageBox.Show(
+                Strings.SettingsDlg_MsgExportFailed,
+                Strings.SettingsDlg_TitleExportSettings,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    private void BtnImportSettings_Click(object sender, EventArgs e)
+    {
+        if (MessageBox.Show(
+            Strings.SettingsDlg_MsgImportConfirm,
+            Strings.SettingsDlg_TitleImportSettings,
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning) != DialogResult.Yes)
+        {
+            return;
+        }
+
+        using var openDlg = new OpenFileDialog
+        {
+            Title = Strings.SettingsDlg_TitleImportSettings,
+            Filter = Strings.SettingsDlg_ImportSettingsFilter,
+            DefaultExt = "config",
+            CheckFileExists = true,
+            FilterIndex = 1,
+        };
+        if (openDlg.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        if (!SettingsTransfer.IsExportFile(openDlg.FileName))
+        {
+            _ = MessageBox.Show(
+                Strings.SettingsDlg_MsgImportInvalidFile,
+                Strings.SettingsDlg_TitleImportSettings,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        try
+        {
+            SettingsTransfer.ImportCurrent(openDlg.FileName);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to import settings.");
+            _ = MessageBox.Show(
+                Strings.SettingsDlg_MsgImportFailed,
+                Strings.SettingsDlg_TitleImportSettings,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        _ = MessageBox.Show(
+            Strings.SettingsDlg_MsgImportRestart,
+            Strings.SettingsDlg_TitleImportSettings,
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
+
+        RestartRequired = true;
+        DialogResult = DialogResult.OK;
+        Close();
+    }
 
     private void InitializeSelectorMenu()
     {
