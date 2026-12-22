@@ -53,6 +53,13 @@
   <data name="PopUpLocation_Center"><value>Center</value></data>
   <data name="PopUpLocation_Off"><value>Off</value></data>
 
+  <!-- SelectorMenuLocation -->
+  <data name="SelectorLocation_Taskbar"><value>At the taskbar</value></data>
+  <data name="SelectorLocation_TopLeft"><value>Top Left</value></data>
+  <data name="SelectorLocation_TopRight"><value>Top Right</value></data>
+  <data name="SelectorLocation_BottomLeft"><value>Bottom Left</value></data>
+  <data name="SelectorLocation_BottomRight"><value>Bottom Right</value></data>
+
   <!-- AboutBox -->
   <data name="AboutBox_TitleFormat"><value>About {0}</value></data>
   <data name="AboutBox_VersionFormat"><value>Version {0}</value></data>
@@ -67,6 +74,7 @@
   <data name="SettingsDlg_BtnSelectorReset"><value>Reset</value></data>
   <data name="SettingsDlg_LblSelectorWidth"><value>Width</value></data>
   <data name="SettingsDlg_LblSelectorItemHeight"><value>Item height</value></data>
+  <data name="SettingsDlg_LblSelectorLocation"><value>Position</value></data>
   <data name="SettingsDlg_SelectorSizeFormat"><value>{0} × {1}</value></data>
   <data name="SettingsDlg_GroupHotkeyCycle"><value>Hotkey to cycle through Power Plans</value></data>
   <data name="SettingsDlg_GroupPlanMenuAppearance"><value>Appearance of Power Plan selection</value></data>

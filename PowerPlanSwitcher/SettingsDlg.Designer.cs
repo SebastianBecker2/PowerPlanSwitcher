@@ -92,6 +92,8 @@ namespace PowerPlanSwitcher
             NudSelectorWidth = new NumericUpDown();
             LblSelectorItemHeight = new Label();
             NudSelectorItemHeight = new NumericUpDown();
+            LblSelectorLocation = new Label();
+            CmbSelectorLocation = new ComboBox();
             BtnSelectorReset = new Button();
             tableLayoutPanel10 = new TableLayoutPanel();
             groupBox1 = new GroupBox();
@@ -738,15 +740,18 @@ namespace PowerPlanSwitcher
             tableLayoutPanel13.Controls.Add(NudSelectorWidth, 1, 1);
             tableLayoutPanel13.Controls.Add(LblSelectorItemHeight, 0, 2);
             tableLayoutPanel13.Controls.Add(NudSelectorItemHeight, 1, 2);
-            tableLayoutPanel13.Controls.Add(BtnSelectorReset, 0, 3);
+            tableLayoutPanel13.Controls.Add(LblSelectorLocation, 0, 3);
+            tableLayoutPanel13.Controls.Add(CmbSelectorLocation, 1, 3);
+            tableLayoutPanel13.Controls.Add(BtnSelectorReset, 0, 4);
             tableLayoutPanel13.Location = new Point(40, 40);
             tableLayoutPanel13.Name = "tableLayoutPanel13";
-            tableLayoutPanel13.RowCount = 4;
+            tableLayoutPanel13.RowCount = 5;
             tableLayoutPanel13.RowStyles.Add(new RowStyle());
             tableLayoutPanel13.RowStyles.Add(new RowStyle());
             tableLayoutPanel13.RowStyles.Add(new RowStyle());
             tableLayoutPanel13.RowStyles.Add(new RowStyle());
-            tableLayoutPanel13.Size = new Size(180, 130);
+            tableLayoutPanel13.RowStyles.Add(new RowStyle());
+            tableLayoutPanel13.Size = new Size(180, 162);
             tableLayoutPanel13.TabIndex = 1;
             // 
             // BtnSelectorFont
@@ -816,15 +821,36 @@ namespace PowerPlanSwitcher
             NudSelectorItemHeight.Value = new decimal(new int[] { 50, 0, 0, 0 });
             NudSelectorItemHeight.ValueChanged += SelectorMenuSize_ValueChanged;
             // 
+            // LblSelectorLocation
+            // 
+            LblSelectorLocation.Anchor = AnchorStyles.Left;
+            LblSelectorLocation.AutoSize = true;
+            LblSelectorLocation.Location = new Point(3, 112);
+            LblSelectorLocation.Name = "LblSelectorLocation";
+            LblSelectorLocation.Size = new Size(53, 17);
+            LblSelectorLocation.TabIndex = 6;
+            LblSelectorLocation.Text = "Position";
+            // 
+            // CmbSelectorLocation
+            // 
+            CmbSelectorLocation.Anchor = AnchorStyles.Left;
+            CmbSelectorLocation.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbSelectorLocation.FormattingEnabled = true;
+            CmbSelectorLocation.Location = new Point(71, 109);
+            CmbSelectorLocation.Name = "CmbSelectorLocation";
+            CmbSelectorLocation.Size = new Size(140, 25);
+            CmbSelectorLocation.TabIndex = 7;
+            CmbSelectorLocation.SelectedIndexChanged += SelectorMenuSize_ValueChanged;
+            // 
             // BtnSelectorReset
             // 
             BtnSelectorReset.Anchor = AnchorStyles.None;
             BtnSelectorReset.AutoSize = true;
             tableLayoutPanel13.SetColumnSpan(BtnSelectorReset, 2);
-            BtnSelectorReset.Location = new Point(3, 109);
+            BtnSelectorReset.Location = new Point(3, 141);
             BtnSelectorReset.Name = "BtnSelectorReset";
             BtnSelectorReset.Size = new Size(58, 27);
-            BtnSelectorReset.TabIndex = 6;
+            BtnSelectorReset.TabIndex = 8;
             BtnSelectorReset.Text = "Reset";
             BtnSelectorReset.UseVisualStyleBackColor = true;
             BtnSelectorReset.Click += BtnSelectorReset_Click;
@@ -1112,6 +1138,8 @@ namespace PowerPlanSwitcher
         private NumericUpDown NudSelectorWidth;
         private Label LblSelectorItemHeight;
         private NumericUpDown NudSelectorItemHeight;
+        private Label LblSelectorLocation;
+        private ComboBox CmbSelectorLocation;
         private Button BtnSelectorReset;
         private TableLayoutPanel tableLayoutPanel5;
         private TableLayoutPanel tableLayoutPanel9;

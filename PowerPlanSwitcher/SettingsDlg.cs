@@ -147,9 +147,11 @@ public partial class SettingsDlg : Form
         BtnSelectorFont.Text = Strings.SettingsDlg_BtnSelectorFont;
         LblSelectorWidth.Text = Strings.SettingsDlg_LblSelectorWidth;
         LblSelectorItemHeight.Text = Strings.SettingsDlg_LblSelectorItemHeight;
+        LblSelectorLocation.Text = Strings.SettingsDlg_LblSelectorLocation;
         BtnSelectorReset.Text = Strings.SettingsDlg_BtnSelectorReset;
         NudSelectorWidth.AccessibleName = Strings.SettingsDlg_LblSelectorWidth;
         NudSelectorItemHeight.AccessibleName = Strings.SettingsDlg_LblSelectorItemHeight;
+        CmbSelectorLocation.AccessibleName = Strings.SettingsDlg_LblSelectorLocation;
 
         // Logging group
         ChbExtendedLogging.Text = Strings.SettingsDlg_ChbExtendedLogging;
@@ -393,6 +395,8 @@ public partial class SettingsDlg : Form
             Settings.Default.SelectorMenuWidth = (int)NudSelectorWidth.Value;
             Settings.Default.SelectorMenuItemHeight =
                 (int)NudSelectorItemHeight.Value;
+            Settings.Default.SelectorMenuLocation =
+                GetSelectedSelectorLocation().ToString();
         }
 
         Settings.Default.Save();
@@ -456,7 +460,10 @@ public partial class SettingsDlg : Form
                     Settings.Default.SelectorMenuWidth)
             || (int)NudSelectorItemHeight.Value
                 != SelectorMenuAppearance.ClampItemHeight(
-                    Settings.Default.SelectorMenuItemHeight);
+                    Settings.Default.SelectorMenuItemHeight)
+            || GetSelectedSelectorLocation()
+                != SelectorMenuAppearance.GetSelectedLocation(
+                    Settings.Default.SelectorMenuLocation);
     }
 
     private bool PowerSchemesHaveUnsavedChanges()
@@ -1116,6 +1123,25 @@ public partial class SettingsDlg : Form
             Settings.Default.SelectorMenuWidth);
         NudSelectorItemHeight.Value = SelectorMenuAppearance.ClampItemHeight(
             Settings.Default.SelectorMenuItemHeight);
+
+        var locations = SelectorMenuAppearance.GetLocations();
+        CmbSelectorLocation.Items.Clear();
+        CmbSelectorLocation.Items.AddRange(
+            [.. locations.Select(SelectorMenuAppearance.GetLocationDisplayName)
+                .Cast<object>()]);
+        var selectedLocation = SelectorMenuAppearance.GetSelectedLocation(
+            Settings.Default.SelectorMenuLocation);
+        var locationIndex = locations.IndexOf(selectedLocation);
+        CmbSelectorLocation.SelectedIndex = locationIndex >= 0 ? locationIndex : 0;
+    }
+
+    private SelectorMenuLocation GetSelectedSelectorLocation()
+    {
+        var locations = SelectorMenuAppearance.GetLocations();
+        var index = CmbSelectorLocation.SelectedIndex;
+        return index >= 0 && index < locations.Count
+            ? locations[index]
+            : SelectorMenuAppearance.DefaultLocation;
     }
 
     private void BtnSelectorFont_Click(object sender, EventArgs e)
@@ -1155,6 +1181,7 @@ public partial class SettingsDlg : Form
         {
             NudSelectorWidth.Value = SelectorMenuAppearance.DefaultWidth;
             NudSelectorItemHeight.Value = SelectorMenuAppearance.DefaultItemHeight;
+            CmbSelectorLocation.SelectedIndex = 0;
         }
         finally
         {
@@ -1211,7 +1238,8 @@ public partial class SettingsDlg : Form
             selectorMenuFont,
             selectorMenuTextColor,
             (int)NudSelectorWidth.Value,
-            (int)NudSelectorItemHeight.Value);
+            (int)NudSelectorItemHeight.Value,
+            GetSelectedSelectorLocation());
         if (!selectorPreview.Visible)
         {
             selectorPreview.Show(this);
@@ -1239,7 +1267,8 @@ public partial class SettingsDlg : Form
             selectorMenuFont,
             selectorMenuTextColor,
             (int)NudSelectorWidth.Value,
-            (int)NudSelectorItemHeight.Value);
+            (int)NudSelectorItemHeight.Value,
+            GetSelectedSelectorLocation());
     }
 
     private void DisposeSelectorPreview()

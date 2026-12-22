@@ -146,4 +146,75 @@ public sealed class SelectorMenuAppearanceTest
 
         Assert.AreEqual(available, fitted);
     }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    [DataRow("not-a-location")]
+    public void GetSelectedLocation_BlankOrUnknown_ReturnsTaskbar(string? stored)
+    {
+        Assert.AreEqual(
+            SelectorMenuLocation.Taskbar,
+            SelectorMenuAppearance.GetSelectedLocation(stored));
+    }
+
+    [TestMethod]
+    [DataRow("Taskbar")]
+    [DataRow("TopLeft")]
+    [DataRow("TopRight")]
+    [DataRow("BottomLeft")]
+    [DataRow("BottomRight")]
+    public void GetSelectedLocation_StoredName_ReturnsLocation(string stored)
+    {
+        Assert.AreEqual(
+            stored,
+            SelectorMenuAppearance.GetSelectedLocation(stored).ToString());
+    }
+
+    [TestMethod]
+    public void GetPosition_TaskbarBottom_PlacesWindowAboveTaskbarAtRight()
+    {
+        var position = SelectorMenuAppearance.GetPosition(
+            new Size(360, 150),
+            SelectorMenuLocation.Taskbar,
+            new Rectangle(0, 1040, 1920, 40),
+            TaskbarPosition.Bottom,
+            new Rectangle(0, 0, 1920, 1040));
+
+        Assert.AreEqual(new Point(1560, 890), position);
+    }
+
+    [TestMethod]
+    [DataRow("TopLeft", 0, 0)]
+    [DataRow("TopRight", 1560, 0)]
+    [DataRow("BottomLeft", 0, 890)]
+    [DataRow("BottomRight", 1560, 890)]
+    public void GetPosition_Corner_PlacesWindowInWorkArea(
+        string location,
+        int expectedX,
+        int expectedY)
+    {
+        var position = SelectorMenuAppearance.GetPosition(
+            new Size(360, 150),
+            SelectorMenuAppearance.GetSelectedLocation(location),
+            new Rectangle(0, 1040, 1920, 40),
+            TaskbarPosition.Bottom,
+            new Rectangle(0, 0, 1920, 1040));
+
+        Assert.AreEqual(new Point(expectedX, expectedY), position);
+    }
+
+    [TestMethod]
+    public void GetPosition_CornerWithEmptyWorkArea_FallsBackToTaskbar()
+    {
+        var position = SelectorMenuAppearance.GetPosition(
+            new Size(360, 150),
+            SelectorMenuLocation.TopLeft,
+            new Rectangle(0, 1040, 1920, 40),
+            TaskbarPosition.Bottom,
+            Rectangle.Empty);
+
+        Assert.AreEqual(new Point(1560, 890), position);
+    }
 }

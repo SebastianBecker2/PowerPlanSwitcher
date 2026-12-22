@@ -29,16 +29,19 @@ public partial class PowerSchemeSelectorDlg : Form
     private bool previewMode;
     private int previewWidth;
     private int previewItemHeight;
+    private SelectorMenuLocation previewLocation;
 
     internal void ApplyPreview(
         Font font,
         Color? textColor,
         int width,
-        int itemHeight)
+        int itemHeight,
+        SelectorMenuLocation location)
     {
         previewMode = true;
         previewWidth = SelectorMenuAppearance.ClampWidth(width);
         previewItemHeight = SelectorMenuAppearance.ClampItemHeight(itemHeight);
+        previewLocation = location;
 
         var colorChanged = !SameColor(customTextColor, textColor);
         customTextColor = textColor;
@@ -362,7 +365,17 @@ public partial class PowerSchemeSelectorDlg : Form
         TlpPowerSchemes.Size = content;
         AutoScroll = window.Width != content.Width || window.Height != content.Height;
         Size = window;
-        Location = GetPositionOnTaskbar(Size);
+        var location = previewMode
+            ? previewLocation
+            : SelectorMenuAppearance.GetSelectedLocation(
+                Settings.Default.SelectorMenuLocation);
+        var taskbarBounds = Taskbar.CurrentBounds;
+        Location = SelectorMenuAppearance.GetPosition(
+            Size,
+            location,
+            taskbarBounds,
+            Taskbar.Position,
+            Screen.FromRectangle(taskbarBounds).WorkingArea);
     }
 
     private void DisposeMenuFont()
@@ -406,33 +419,6 @@ public partial class PowerSchemeSelectorDlg : Form
             DialogResult = DialogResult.Cancel;
         }
         base.OnDeactivate(e);
-    }
-
-    private static Point GetPositionOnTaskbar(Size windowSize)
-    {
-        var bounds = Taskbar.CurrentBounds;
-        switch (Taskbar.Position)
-        {
-            case TaskbarPosition.Left:
-                bounds.Location += bounds.Size;
-                return new Point(bounds.X, bounds.Y - windowSize.Height);
-
-            case TaskbarPosition.Top:
-                bounds.Location += bounds.Size;
-                return new Point(bounds.X - windowSize.Width, bounds.Y);
-
-            case TaskbarPosition.Right:
-                bounds.Location -= windowSize;
-                return new Point(bounds.X, bounds.Y + bounds.Height);
-
-            case TaskbarPosition.Bottom:
-                bounds.Location -= windowSize;
-                return new Point(bounds.X + bounds.Width, bounds.Y);
-
-            case TaskbarPosition.Unknown:
-            default:
-                return new Point(0, 0);
-        }
     }
 }
 
