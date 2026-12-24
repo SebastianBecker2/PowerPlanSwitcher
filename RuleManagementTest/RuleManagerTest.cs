@@ -174,11 +174,10 @@ public sealed class RuleManagerTest
             });
 
         var manager = new RuleManager(ruleFactory);
-        manager.SetRules([startup, process]);
-
         List<IRule?> applied = [];
         manager.RuleApplicationChanged += (_, e) => applied.Add(e.Rule);
 
+        manager.SetRules([startup, process]);
         manager.StartMonitoring();
 
         // Trigger process rule
@@ -546,10 +545,76 @@ public sealed class RuleManagerTest
         var rules = manager.GetRules();
         manager.SetRules(rules); // triggers RulesUpdated
 
+        var expectedJson = /*lang=json,strict*/ @"
+        {
+          ""$type"": ""RuleManagement.RuleManager+RuleContainer, RuleManagement"",
+          ""Rules"": [
+            {
+              ""$type"": ""RuleManagement.Dto.ProcessRuleDto, RuleManagement"",
+              ""FilePath"": ""testpath"",
+              ""Type"": 0,
+              ""SchemeGuid"": ""11111111-1111-1111-1111-111111111111"",
+              ""ActivationCommandEnabled"": false,
+              ""ActivationCommandPath"": """",
+              ""ActivationCommandArguments"": """",
+              ""DeactivationCommandEnabled"": false,
+              ""DeactivationCommandPath"": """",
+              ""DeactivationCommandArguments"": """"
+            },
+            {
+              ""$type"": ""RuleManagement.Dto.PowerLineRuleDto, RuleManagement"",
+              ""PowerLineStatus"": 1,
+              ""SchemeGuid"": ""22222222-2222-2222-2222-222222222222"",
+              ""ActivationCommandEnabled"": false,
+              ""ActivationCommandPath"": """",
+              ""ActivationCommandArguments"": """",
+              ""DeactivationCommandEnabled"": false,
+              ""DeactivationCommandPath"": """",
+              ""DeactivationCommandArguments"": """"
+            },
+                        {
+                            ""$type"": ""RuleManagement.Dto.StartupRuleDto, RuleManagement"",
+                            ""Delay"": null,
+                            ""Duration"": null,
+                            ""SchemeGuid"": ""33333333-3333-3333-3333-333333333333"",
+                            ""ActivationCommandEnabled"": false,
+                            ""ActivationCommandPath"": """",
+                            ""ActivationCommandArguments"": """",
+                            ""DeactivationCommandEnabled"": false,
+                            ""DeactivationCommandPath"": """",
+                            ""DeactivationCommandArguments"": """"
+                        },
+            {
+              ""$type"": ""RuleManagement.Dto.ShutdownRuleDto, RuleManagement"",
+              ""SchemeGuid"": ""44444444-4444-4444-4444-444444444444"",
+              ""ActivationCommandEnabled"": false,
+              ""ActivationCommandPath"": """",
+              ""ActivationCommandArguments"": """",
+              ""DeactivationCommandEnabled"": false,
+              ""DeactivationCommandPath"": """",
+              ""DeactivationCommandArguments"": """"
+            },
+            {
+              ""$type"": ""RuleManagement.Dto.IdleRuleDto, RuleManagement"",
+              ""IdleTimeThreshold"": ""00:00:10"",
+              ""CheckExecutionState"": false,
+              ""CheckFullscreenApps"": false,
+              ""SchemeGuid"": ""55555555-5555-5555-5555-555555555555"",
+              ""ActivationCommandEnabled"": false,
+              ""ActivationCommandPath"": """",
+              ""ActivationCommandArguments"": """",
+              ""DeactivationCommandEnabled"": false,
+              ""DeactivationCommandPath"": """",
+              ""DeactivationCommandArguments"": """"
+            }
+          ],
+          ""SchemaVersion"": 1
+        }";
+
         // Assert
         Assert.IsNotNull(serializedFromEvent, "RulesUpdated event should fire");
         Assert.AreEqual(
-            originalJson.Replace(" ", "").Replace("\n", "").Replace("\r", ""),
+            expectedJson.Replace(" ", "").Replace("\n", "").Replace("\r", ""),
             serializedFromEvent.Replace(" ", "").Replace("\n", "").Replace("\r", ""),
             "Round-trip serialization should preserve JSON structure"
         );
@@ -740,6 +805,130 @@ public sealed class RuleManagerTest
         Assert.AreEqual(rules[0], appliedRules[1], "Second applied rule should be rules[0]");
         Assert.AreEqual(rules[1], appliedRules[2], "Third applied rule should fall back to rules[1]");
         Assert.AreEqual(rules[1], manager.AppliedRule, "Final applied rule should be rules[1]");
+    }
+
+    [TestMethod]
+    public void StartMonitoring_AlreadyOnlinePowerLineRule_RunsActivationCommandOnce()
+    {
+        _ = A.CallTo(() => batteryMonitor.PowerLineStatus).Returns(PowerLineStatus.Online);
+
+        var migrationPolicy = new MigrationPolicy(
+            MigratedPowerRulesToRules: true,
+            AcPowerSchemeGuid: CreateGuid('1'),
+            BatteryPowerSchemeGuid: CreateGuid('2'),
+            MigratedStartupRule: true,
+            ActivateInitialPowerScheme: false,
+            InitialPowerSchemeGuid: CreateGuid('3'));
+        var json = /*lang=json,strict*/ @"
+        {
+          ""SchemaVersion"": 1,
+          ""Rules"": [
+            {
+              ""$type"": ""RuleManagement.Dto.PowerLineRuleDto, RuleManagement"",
+              ""PowerLineStatus"": 1,
+              ""SchemeGuid"": ""aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"",
+              ""ActivationCommandEnabled"": true,
+              ""ActivationCommandPath"": ""C:\\Tools\\FanControl.exe"",
+              ""ActivationCommandArguments"": ""-c AC.json"",
+              ""DeactivationCommandEnabled"": true,
+              ""DeactivationCommandPath"": ""C:\\Tools\\FanControl.exe"",
+              ""DeactivationCommandArguments"": ""-c NORMAL.json""
+            }
+          ]
+        }";
+
+        var manager = new RuleManager(
+            ruleFactory,
+            json,
+            migrationPolicy,
+            batteryMonitor);
+        var starter = new RecordingCommandStarter();
+        using var runner = new RuleCommandRunner(starter);
+        manager.RuleApplicationChanged += runner.HandleRuleApplicationChanged;
+
+        manager.StartMonitoring();
+        runner.WaitForIdle();
+
+        var start = Assert.ContainsSingle(starter.Starts);
+        Assert.AreEqual(@"C:\Tools\FanControl.exe", start.FileName);
+        Assert.AreEqual("-c AC.json", start.Arguments);
+    }
+
+    [TestMethod]
+    public void SetRules_SameAppliedPowerLineRuleWithNewScheme_DoesNotRerunCommands()
+    {
+        _ = A.CallTo(() => batteryMonitor.PowerLineStatus).Returns(PowerLineStatus.Online);
+
+        var manager = new RuleManager(ruleFactory);
+        var starter = new RecordingCommandStarter();
+        using var runner = new RuleCommandRunner(starter);
+        manager.RuleApplicationChanged += runner.HandleRuleApplicationChanged;
+
+        manager.SetRules([
+            new PowerLineRuleDto
+            {
+                PowerLineStatus = PowerLineStatus.Online,
+                SchemeGuid = CreateGuid('a'),
+                ActivationCommandEnabled = true,
+                ActivationCommandPath = @"C:\Tools\FanControl.exe",
+                ActivationCommandArguments = "-c AC.json",
+                DeactivationCommandEnabled = true,
+                DeactivationCommandPath = @"C:\Tools\FanControl.exe",
+                DeactivationCommandArguments = "-c NORMAL.json",
+            }
+        ]);
+        runner.WaitForIdle();
+        Assert.HasCount(1, starter.Starts);
+
+        manager.SetRules([
+            new PowerLineRuleDto
+            {
+                PowerLineStatus = PowerLineStatus.Online,
+                SchemeGuid = CreateGuid('b'),
+                ActivationCommandEnabled = true,
+                ActivationCommandPath = @"C:\Tools\FanControl.exe",
+                ActivationCommandArguments = "-c AC.json",
+                DeactivationCommandEnabled = true,
+                DeactivationCommandPath = @"C:\Tools\FanControl.exe",
+                DeactivationCommandArguments = "-c NORMAL.json",
+            }
+        ]);
+        runner.WaitForIdle();
+
+        Assert.HasCount(1, starter.Starts);
+        Assert.AreEqual("-c AC.json", starter.Starts[0].Arguments);
+        Assert.AreEqual(CreateGuid('b'), manager.AppliedRule?.Dto.SchemeGuid);
+    }
+
+    [TestMethod]
+    public void RuleApplicationChanged_IncludesPreviousAppliedRule()
+    {
+        List<TestRule> rules = [
+            CreateTestRule('1'),
+            CreateTestRule('2'),
+            ];
+
+        var manager = new RuleManager(ruleFactory);
+        manager.SetRules(rules);
+
+        List<(IRule? Rule, IRule? PreviousRule)> changes = [];
+        manager.RuleApplicationChanged += (_, e) =>
+            changes.Add((e.Rule, e.PreviousRule));
+
+        rules[1].TriggerCount = 1;
+        rules[0].TriggerCount = 1;
+        rules[0].TriggerCount = 0;
+        rules[1].TriggerCount = 0;
+
+        Assert.HasCount(4, changes);
+        Assert.AreEqual(rules[1], changes[0].Rule);
+        Assert.IsNull(changes[0].PreviousRule);
+        Assert.AreEqual(rules[0], changes[1].Rule);
+        Assert.AreEqual(rules[1], changes[1].PreviousRule);
+        Assert.AreEqual(rules[1], changes[2].Rule);
+        Assert.AreEqual(rules[0], changes[2].PreviousRule);
+        Assert.IsNull(changes[3].Rule);
+        Assert.AreEqual(rules[1], changes[3].PreviousRule);
     }
 
     [TestMethod]
@@ -1118,6 +1307,38 @@ public sealed class RuleManagerTest
         var updatedRules = manager.GetRules().ToList();
         Assert.AreNotSame(originalRules[0], updatedRules[0], "Changed DTO should replace the corresponding rule instance.");
         Assert.AreSame(originalRules[1], updatedRules[1], "Unchanged DTO at same index should keep the existing instance.");
+    }
+
+    [TestMethod]
+    public void SetRules_WithChangedCommandFields_ReplacesRule()
+    {
+        var manager = new RuleManager(ruleFactory);
+        var schemeGuid = CreateGuid('a');
+
+        manager.SetRules([
+            new StartupRuleDto
+            {
+                SchemeGuid = schemeGuid,
+            }
+        ]);
+
+        var originalRule = manager.GetRules().Single();
+
+        manager.SetRules([
+            new StartupRuleDto
+            {
+                SchemeGuid = schemeGuid,
+                ActivationCommandEnabled = true,
+                ActivationCommandPath = @"C:\Tools\FanControl.exe",
+                ActivationCommandArguments = "-c GAMING.json",
+            }
+        ]);
+
+        var updatedRule = manager.GetRules().Single();
+        Assert.AreNotSame(originalRule, updatedRule, "Changing only command fields should replace the rule instance.");
+        Assert.IsTrue(updatedRule.Dto.ActivationCommandEnabled);
+        Assert.AreEqual(@"C:\Tools\FanControl.exe", updatedRule.Dto.ActivationCommandPath);
+        Assert.AreEqual("-c GAMING.json", updatedRule.Dto.ActivationCommandArguments);
     }
 
     [TestMethod]
@@ -1536,5 +1757,13 @@ public sealed class RuleManagerTest
 
     private static TestRule CreateTestRule(char c) =>
         new(new TestRuleDto { SchemeGuid = CreateGuid(c) });
+
+    private sealed class RecordingCommandStarter : IRuleCommandStarter
+    {
+        public List<(string FileName, string Arguments, string? WorkingDirectory)> Starts { get; } = [];
+
+        public void Start(string fileName, string arguments, string? workingDirectory) =>
+            Starts.Add((fileName, arguments, workingDirectory));
+    }
 }
 

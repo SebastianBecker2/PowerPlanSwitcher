@@ -118,8 +118,7 @@ public class RuleManager
             {
                 return;
             }
-            AppliedRule = firstTriggeredRule;
-            RuleApplicationChanged?.Invoke(this, new RuleApplicationChangedEventArgs(firstTriggeredRule));
+            SetAppliedRule(firstTriggeredRule);
             return;
         }
 
@@ -128,8 +127,7 @@ public class RuleManager
         // otherwise it was already applied.
         if (index == firstTriggeredRuleIndex && rule.TriggerCount == 1)
         {
-            AppliedRule = rule;
-            RuleApplicationChanged?.Invoke(this, new RuleApplicationChangedEventArgs(rule));
+            SetAppliedRule(rule);
             return;
         }
 
@@ -137,8 +135,7 @@ public class RuleManager
         // if no other rule with higher prio is triggered
         if (firstTriggeredRuleIndex == -1 || firstTriggeredRuleIndex > index)
         {
-            AppliedRule = rule;
-            RuleApplicationChanged?.Invoke(this, new RuleApplicationChangedEventArgs(rule));
+            SetAppliedRule(rule);
             return;
         }
     }
@@ -346,23 +343,34 @@ public class RuleManager
     private static string BuildRuleSemanticKey(IRuleDto dto)
     {
         var schemePart = dto.SchemeGuid.ToString("D");
+        var commandPart = BuildRuleCommandSemanticKey(dto);
 
         return dto switch
         {
             ProcessRuleDto process =>
-                $"ProcessRule|{schemePart}|{process.Pattern ?? string.Empty}|{process.Type}",
+                $"ProcessRule|{schemePart}|{process.Pattern ?? string.Empty}|{process.Type}|{commandPart}",
             PowerLineRuleDto powerLine =>
-                $"PowerLineRule|{schemePart}|{powerLine.PowerLineStatus}",
+                $"PowerLineRule|{schemePart}|{powerLine.PowerLineStatus}|{commandPart}",
             IdleRuleDto idle =>
-                $"IdleRule|{schemePart}|{idle.IdleTimeThreshold.Ticks}|{idle.CheckExecutionState}|{idle.CheckFullscreenApps}",
+                $"IdleRule|{schemePart}|{idle.IdleTimeThreshold.Ticks}|{idle.CheckExecutionState}|{idle.CheckFullscreenApps}|{commandPart}",
             StartupRuleDto startup =>
-                $"StartupRule|{schemePart}|{startup.Delay?.Ticks.ToString(CultureInfo.InvariantCulture) ?? "null"}|{startup.Duration?.Ticks.ToString(CultureInfo.InvariantCulture) ?? "null"}",
+                $"StartupRule|{schemePart}|{startup.Delay?.Ticks.ToString(CultureInfo.InvariantCulture) ?? "null"}|{startup.Duration?.Ticks.ToString(CultureInfo.InvariantCulture) ?? "null"}|{commandPart}",
             ShutdownRuleDto =>
-                $"ShutdownRule|{schemePart}",
+                $"ShutdownRule|{schemePart}|{commandPart}",
             _ =>
-                $"{dto.GetType().FullName ?? dto.GetType().Name}|{schemePart}",
+                $"{dto.GetType().FullName ?? dto.GetType().Name}|{schemePart}|{commandPart}",
         };
     }
+
+    private static string BuildRuleCommandSemanticKey(IRuleDto dto) =>
+        string.Join(
+            '|',
+            dto.ActivationCommandEnabled,
+            dto.ActivationCommandPath ?? string.Empty,
+            dto.ActivationCommandArguments ?? string.Empty,
+            dto.DeactivationCommandEnabled,
+            dto.DeactivationCommandPath ?? string.Empty,
+            dto.DeactivationCommandArguments ?? string.Empty);
 
     private void RefreshAppliedRule()
     {
@@ -372,8 +380,21 @@ public class RuleManager
             return;
         }
 
-        AppliedRule = firstTriggeredRule;
-        RuleApplicationChanged?.Invoke(this, new RuleApplicationChangedEventArgs(firstTriggeredRule));
+        SetAppliedRule(firstTriggeredRule);
+    }
+
+    private void SetAppliedRule(IRule? rule)
+    {
+        if (ReferenceEquals(AppliedRule, rule))
+        {
+            return;
+        }
+
+        var previousRule = AppliedRule;
+        AppliedRule = rule;
+        RuleApplicationChanged?.Invoke(
+            this,
+            new RuleApplicationChangedEventArgs(rule, previousRule));
     }
 
     private void EmitRulesUpdated()

@@ -524,6 +524,41 @@
   <data name="RuleDlg_TipShutdown" xml:space="preserve">
     <value>シャットダウンルールは、システムのシャットダウン時に電源プランを切り替えます。</value>
   </data>
+  <data name="RuleDlg_MsgActivationCommandPathRequired" xml:space="preserve">
+    <value>アクティブ化コマンドの実行ファイルパスを入力するか、コマンドを無効にしてください。</value>
+  </data>
+  <data name="RuleDlg_MsgDeactivationCommandPathRequired" xml:space="preserve">
+    <value>非アクティブ化コマンドの実行ファイルパスを入力するか、コマンドを無効にしてください。</value>
+  </data>
+  <data name="RuleDlg_MsgCommandPathMissingTitle" xml:space="preserve">
+    <value>コマンドの実行ファイルが見つかりません</value>
+  </data>
+  <data name="RuleDlg_MsgCommandPathMissing" xml:space="preserve">
+    <value>次のコマンドの実行ファイルが見つかりません:
+{0}
+ルールは引き続き保存できます。</value>
+  </data>
+  <data name="RuleCommandControl_GrpActivation" xml:space="preserve">
+    <value>アクティブ化時</value>
+  </data>
+  <data name="RuleCommandControl_GrpDeactivation" xml:space="preserve">
+    <value>非アクティブ化時</value>
+  </data>
+  <data name="RuleCommandControl_ChbEnable" xml:space="preserve">
+    <value>コマンドを有効にする</value>
+  </data>
+  <data name="RuleCommandControl_LblExecutable" xml:space="preserve">
+    <value>実行ファイル:</value>
+  </data>
+  <data name="RuleCommandControl_LblArguments" xml:space="preserve">
+    <value>引数:</value>
+  </data>
+  <data name="RuleCommandControl_BtnBrowse" xml:space="preserve">
+    <value>参照...</value>
+  </data>
+  <data name="RuleCommandControl_BrowseFilter" xml:space="preserve">
+    <value>実行ファイル (*.exe;*.bat;*.cmd;*.com)|*.exe;*.bat;*.cmd;*.com|すべてのファイル (*.*)|*.*</value>
+  </data>
   <data name="StartupRuleControl_LblEnableDelay" xml:space="preserve">
     <value>遅延を有効にする:</value>
   </data>

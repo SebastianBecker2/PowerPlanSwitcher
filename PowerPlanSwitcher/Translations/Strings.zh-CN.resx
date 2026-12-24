@@ -560,6 +560,41 @@
   <data name="RuleDlg_TipShutdown" xml:space="preserve">
     <value>关机规则在系统关闭时切换电源计划。</value>
   </data>
+  <data name="RuleDlg_MsgActivationCommandPathRequired" xml:space="preserve">
+    <value>请输入激活命令的可执行文件路径，或禁用该命令。</value>
+  </data>
+  <data name="RuleDlg_MsgDeactivationCommandPathRequired" xml:space="preserve">
+    <value>请输入停用命令的可执行文件路径，或禁用该命令。</value>
+  </data>
+  <data name="RuleDlg_MsgCommandPathMissingTitle" xml:space="preserve">
+    <value>找不到命令的可执行文件</value>
+  </data>
+  <data name="RuleDlg_MsgCommandPathMissing" xml:space="preserve">
+    <value>找不到以下命令的可执行文件：
+{0}
+仍可保存该规则。</value>
+  </data>
+  <data name="RuleCommandControl_GrpActivation" xml:space="preserve">
+    <value>激活时</value>
+  </data>
+  <data name="RuleCommandControl_GrpDeactivation" xml:space="preserve">
+    <value>停用时</value>
+  </data>
+  <data name="RuleCommandControl_ChbEnable" xml:space="preserve">
+    <value>启用命令</value>
+  </data>
+  <data name="RuleCommandControl_LblExecutable" xml:space="preserve">
+    <value>可执行文件：</value>
+  </data>
+  <data name="RuleCommandControl_LblArguments" xml:space="preserve">
+    <value>参数：</value>
+  </data>
+  <data name="RuleCommandControl_BtnBrowse" xml:space="preserve">
+    <value>浏览...</value>
+  </data>
+  <data name="RuleCommandControl_BrowseFilter" xml:space="preserve">
+    <value>可执行文件 (*.exe;*.bat;*.cmd;*.com)|*.exe;*.bat;*.cmd;*.com|所有文件 (*.*)|*.*</value>
+  </data>
   <data name="StartupRuleControl_LblEnableDelay" xml:space="preserve">
     <value>启用延迟：</value>
   </data>

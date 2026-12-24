@@ -557,6 +557,10 @@ internal static class Program
             Settings.Default.Save();
         };
 
+        using var ruleCommandRunner = new RuleCommandRunner();
+        ruleManager.RuleApplicationChanged +=
+            ruleCommandRunner.HandleRuleApplicationChanged;
+
         // Resolve AppContext and run
         using var scope = container.BeginLifetimeScope();
         var appContext = scope.Resolve<AppContext>();

@@ -187,6 +187,17 @@
   <data name="RuleDlg_TipIdle"><value>An idle rule switches power plans based on the duration without user input.</value></data>
   <data name="RuleDlg_TipStartup"><value>A startup rule switches power plans when the system starts up.&#xD;&#xA;Optionally, you can set a duration after which the power scheme will be deactivated.&#xD;&#xA;This rule is always triggered and should be the last rule in the list.</value></data>
   <data name="RuleDlg_TipShutdown"><value>A shutdown rule switches power plans when the system is shutting down.</value></data>
+  <data name="RuleDlg_MsgActivationCommandPathRequired"><value>Enter an executable path for the activation command, or disable the command.</value></data>
+  <data name="RuleDlg_MsgDeactivationCommandPathRequired"><value>Enter an executable path for the deactivation command, or disable the command.</value></data>
+  <data name="RuleDlg_MsgCommandPathMissingTitle"><value>Command executable not found</value></data>
+  <data name="RuleDlg_MsgCommandPathMissing"><value>The following command executable was not found:&#xD;&#xA;{0}&#xD;&#xA;The rule can still be saved.</value></data>
+  <data name="RuleCommandControl_GrpActivation"><value>When activated</value></data>
+  <data name="RuleCommandControl_GrpDeactivation"><value>When deactivated</value></data>
+  <data name="RuleCommandControl_ChbEnable"><value>Enable command</value></data>
+  <data name="RuleCommandControl_LblExecutable"><value>Executable:</value></data>
+  <data name="RuleCommandControl_LblArguments"><value>Arguments:</value></data>
+  <data name="RuleCommandControl_BtnBrowse"><value>Browse...</value></data>
+  <data name="RuleCommandControl_BrowseFilter"><value>Executables (*.exe;*.bat;*.cmd;*.com)|*.exe;*.bat;*.cmd;*.com|All files (*.*)|*.*</value></data>
 
   <!-- StartupRuleControl -->
   <data name="StartupRuleControl_LblEnableDelay"><value>Enable Delay:</value></data>

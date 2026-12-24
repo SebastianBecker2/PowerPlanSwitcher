@@ -6,6 +6,7 @@ using RuleManagement.Dto;
 public partial class RuleDlg : Form
 {
     private readonly RuleControl.StartupRuleControl srcStartupRule = new();
+    private readonly RuleControl.RuleCommandControl ruleCommandControl = new();
 
     public IRuleDto? RuleDto { get; set; }
 
@@ -34,6 +35,9 @@ public partial class RuleDlg : Form
         srcStartupRule.Dock = DockStyle.Fill;
         tableLayoutPanel1.Controls.Add(srcStartupRule, 0, 3);
         tableLayoutPanel1.SetColumnSpan(srcStartupRule, 3);
+        ruleCommandControl.Dock = DockStyle.Fill;
+        tableLayoutPanel1.Controls.Add(ruleCommandControl, 0, 5);
+        tableLayoutPanel1.SetColumnSpan(ruleCommandControl, 3);
     }
 
     private void ApplyLocalization()
@@ -105,60 +109,63 @@ public partial class RuleDlg : Form
             CmbPowerScheme.SelectedIndex = 0;
         }
 
+        if (RuleDto is not null)
+        {
+            ruleCommandControl.LoadFrom(RuleDto);
+        }
+
         base.OnLoad(e);
     }
 
     private void BtnOk_Click(object sender, EventArgs e)
     {
         var ruleType = RuleTypes[CmbRuleType.SelectedIndex].type;
-        if (ruleType == typeof(ProcessRuleDto))
+        IRuleDto? dto = ruleType switch
         {
-            RuleDto = PrcProcessRule.Dto;
-            RuleDto.SchemeGuid =
-                GetPowerSchemeGuid(GetSelectedString(CmbPowerScheme));
-            DialogResult = DialogResult.OK;
-            return;
-        }
-        else if (ruleType == typeof(PowerLineRuleDto))
+            Type type when type == typeof(ProcessRuleDto) => PrcProcessRule.Dto,
+            Type type when type == typeof(PowerLineRuleDto) => PlcPowerLineRule.Dto,
+            Type type when type == typeof(IdleRuleDto) => IrcIdleRule.Dto,
+            Type type when type == typeof(StartupRuleDto) => srcStartupRule.Dto,
+            Type type when type == typeof(ShutdownRuleDto) => new ShutdownRuleDto(),
+            _ => null,
+        };
+
+        if (dto is null)
         {
-            RuleDto = PlcPowerLineRule.Dto;
-            RuleDto.SchemeGuid =
-                GetPowerSchemeGuid(GetSelectedString(CmbPowerScheme));
-            DialogResult = DialogResult.OK;
-            return;
-        }
-        else if (ruleType == typeof(IdleRuleDto))
-        {
-            RuleDto = IrcIdleRule.Dto;
-            RuleDto.SchemeGuid =
-                GetPowerSchemeGuid(GetSelectedString(CmbPowerScheme));
-            DialogResult = DialogResult.OK;
-            return;
-        }
-        else if (ruleType == typeof(StartupRuleDto))
-        {
-            RuleDto = srcStartupRule.Dto;
-            RuleDto.SchemeGuid =
-                GetPowerSchemeGuid(GetSelectedString(CmbPowerScheme));
-            DialogResult = DialogResult.OK;
-            return;
-        }
-        else if (ruleType == typeof(ShutdownRuleDto))
-        {
-            RuleDto = new ShutdownRuleDto
-            {
-                SchemeGuid =
-                    GetPowerSchemeGuid(GetSelectedString(CmbPowerScheme))
-            };
-            DialogResult = DialogResult.OK;
+            _ = MessageBox.Show(
+                Strings.RuleDlg_MsgSelectRuleType,
+                Strings.RuleDlg_MsgInvalidInputTitle,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 
-        _ = MessageBox.Show(
-            Strings.RuleDlg_MsgSelectRuleType,
-            Strings.RuleDlg_MsgInvalidInputTitle,
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Error);
+        if (!ruleCommandControl.TryValidate(out var errorMessage))
+        {
+            _ = MessageBox.Show(
+                errorMessage,
+                Strings.RuleDlg_MsgInvalidInputTitle,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        var missingPaths = ruleCommandControl.GetMissingCommandPaths();
+        if (missingPaths.Count > 0)
+        {
+            _ = MessageBox.Show(
+                string.Format(
+                    Strings.RuleDlg_MsgCommandPathMissing,
+                    string.Join(Environment.NewLine, missingPaths)),
+                Strings.RuleDlg_MsgCommandPathMissingTitle,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+        }
+
+        dto.SchemeGuid = GetPowerSchemeGuid(GetSelectedString(CmbPowerScheme));
+        ruleCommandControl.SaveTo(dto);
+        RuleDto = dto;
+        DialogResult = DialogResult.OK;
     }
 
     private void CmbRuleType_SelectedIndexChanged(object sender, EventArgs e)

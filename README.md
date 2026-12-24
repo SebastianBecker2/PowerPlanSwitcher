@@ -47,6 +47,16 @@ Note: This rule should probably be the last rule in the list!
 
 <img width="671" height="153" alt="image" src="https://github.com/user-attachments/assets/a08f3430-6901-42ea-ba80-62ffef428bb9" />
 
+Each rule can optionally run a command when it becomes the active rule, and another command when it stops being the active rule. Commands are stored as an executable path plus arguments. For example, a process rule for a game can switch to a performance power plan and load a gaming fan profile:
+
+- Executable: `C:\Program Files (x86)\FanControl\FanControl.exe`
+- Arguments: `-c GAMING.json`
+
+When the game exits, the deactivation command can restore the normal profile:
+
+- Executable: `C:\Program Files (x86)\FanControl\FanControl.exe`
+- Arguments: `-c NORMAL.json`
+
 Furher settings allow you to:
 - Configure a global hotkey to cycle through your power plans.
 - Set your prefered color theme.

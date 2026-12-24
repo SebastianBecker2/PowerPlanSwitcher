@@ -59,6 +59,35 @@ public sealed class SettingsDlgUnsavedChangesTest
     }
 
     [TestMethod]
+    public void RuleListsEqual_ChangedCommandFields_ReturnsFalse()
+    {
+        var schemeGuid = Guid.NewGuid();
+        IRuleDto[] saved =
+        [
+            new ProcessRuleDto
+            {
+                Pattern = @"C:\app.exe",
+                Type = ComparisonType.Exact,
+                SchemeGuid = schemeGuid,
+            },
+        ];
+        IRuleDto[] current =
+        [
+            new ProcessRuleDto
+            {
+                Pattern = @"C:\app.exe",
+                Type = ComparisonType.Exact,
+                SchemeGuid = schemeGuid,
+                ActivationCommandEnabled = true,
+                ActivationCommandPath = @"C:\Tools\FanControl.exe",
+                ActivationCommandArguments = "-c GAMING.json",
+            },
+        ];
+
+        Assert.IsFalse(SettingsDlg.RuleListsEqual(current, saved));
+    }
+
+    [TestMethod]
     public void RuleListsEqual_ReorderedRules_ReturnsFalse()
     {
         var first = new ShutdownRuleDto { SchemeGuid = Guid.NewGuid() };

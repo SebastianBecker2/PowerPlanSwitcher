@@ -757,6 +757,69 @@ namespace PowerPlanSwitcher.Translations {
         }
         
         /// <summary>
+        ///   查找类似 Browse... 的本地化字符串。
+        /// </summary>
+        internal static string RuleCommandControl_BtnBrowse {
+            get {
+                return ResourceManager.GetString("RuleCommandControl_BtnBrowse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Executables 的本地化字符串。
+        /// </summary>
+        internal static string RuleCommandControl_BrowseFilter {
+            get {
+                return ResourceManager.GetString("RuleCommandControl_BrowseFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Enable command 的本地化字符串。
+        /// </summary>
+        internal static string RuleCommandControl_ChbEnable {
+            get {
+                return ResourceManager.GetString("RuleCommandControl_ChbEnable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 When activated 的本地化字符串。
+        /// </summary>
+        internal static string RuleCommandControl_GrpActivation {
+            get {
+                return ResourceManager.GetString("RuleCommandControl_GrpActivation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 When deactivated 的本地化字符串。
+        /// </summary>
+        internal static string RuleCommandControl_GrpDeactivation {
+            get {
+                return ResourceManager.GetString("RuleCommandControl_GrpDeactivation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Arguments: 的本地化字符串。
+        /// </summary>
+        internal static string RuleCommandControl_LblArguments {
+            get {
+                return ResourceManager.GetString("RuleCommandControl_LblArguments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Executable: 的本地化字符串。
+        /// </summary>
+        internal static string RuleCommandControl_LblExecutable {
+            get {
+                return ResourceManager.GetString("RuleCommandControl_LblExecutable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Cancel 的本地化字符串。
         /// </summary>
         internal static string RuleDlg_BtnCancel {
@@ -798,6 +861,42 @@ namespace PowerPlanSwitcher.Translations {
         internal static string RuleDlg_MsgInvalidInputTitle {
             get {
                 return ResourceManager.GetString("RuleDlg_MsgInvalidInputTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Enter an executable path for the activation command 的本地化字符串。
+        /// </summary>
+        internal static string RuleDlg_MsgActivationCommandPathRequired {
+            get {
+                return ResourceManager.GetString("RuleDlg_MsgActivationCommandPathRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The following command executable was not found 的本地化字符串。
+        /// </summary>
+        internal static string RuleDlg_MsgCommandPathMissing {
+            get {
+                return ResourceManager.GetString("RuleDlg_MsgCommandPathMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Command executable not found 的本地化字符串。
+        /// </summary>
+        internal static string RuleDlg_MsgCommandPathMissingTitle {
+            get {
+                return ResourceManager.GetString("RuleDlg_MsgCommandPathMissingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Enter an executable path for the deactivation command 的本地化字符串。
+        /// </summary>
+        internal static string RuleDlg_MsgDeactivationCommandPathRequired {
+            get {
+                return ResourceManager.GetString("RuleDlg_MsgDeactivationCommandPathRequired", resourceCulture);
             }
         }
         
