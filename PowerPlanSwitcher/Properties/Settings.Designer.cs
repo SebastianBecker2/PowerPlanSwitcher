@@ -322,17 +322,5 @@ namespace PowerPlanSwitcher.Properties {
                 this["SelectorMenuItemHeight"] = value;
             }
         }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string SelectorMenuLocation {
-            get {
-                return ((string)(this["SelectorMenuLocation"]));
-            }
-            set {
-                this["SelectorMenuLocation"] = value;
-            }
-        }
     }
 }

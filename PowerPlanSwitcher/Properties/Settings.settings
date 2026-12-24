@@ -77,8 +77,5 @@
     <Setting Name="SelectorMenuItemHeight" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">50</Value>
     </Setting>
-    <Setting Name="SelectorMenuLocation" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
-    </Setting>
   </Settings>
 </SettingsFile>

@@ -195,21 +195,6 @@
   <data name="PopUpLocation_Off" xml:space="preserve">
     <value>关闭</value>
   </data>
-  <data name="SelectorLocation_Taskbar" xml:space="preserve">
-    <value>任务栏</value>
-  </data>
-  <data name="SelectorLocation_TopLeft" xml:space="preserve">
-    <value>左上角</value>
-  </data>
-  <data name="SelectorLocation_TopRight" xml:space="preserve">
-    <value>右上角</value>
-  </data>
-  <data name="SelectorLocation_BottomLeft" xml:space="preserve">
-    <value>左下角</value>
-  </data>
-  <data name="SelectorLocation_BottomRight" xml:space="preserve">
-    <value>右下角</value>
-  </data>
   <data name="AboutBox_TitleFormat" xml:space="preserve">
     <value>关于 {0}</value>
   </data>
@@ -242,9 +227,6 @@
   </data>
   <data name="SettingsDlg_LblSelectorItemHeight" xml:space="preserve">
     <value>每项高度</value>
-  </data>
-  <data name="SettingsDlg_LblSelectorLocation" xml:space="preserve">
-    <value>位置</value>
   </data>
   <data name="SettingsDlg_SelectorSizeFormat" xml:space="preserve">
     <value>{0} × {1}</value>

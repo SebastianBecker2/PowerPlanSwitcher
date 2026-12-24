@@ -533,51 +533,6 @@ namespace PowerPlanSwitcher.Translations {
         }
         
         /// <summary>
-        ///   查找类似 Bottom Left 的本地化字符串。
-        /// </summary>
-        internal static string SelectorLocation_BottomLeft {
-            get {
-                return ResourceManager.GetString("SelectorLocation_BottomLeft", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Bottom Right 的本地化字符串。
-        /// </summary>
-        internal static string SelectorLocation_BottomRight {
-            get {
-                return ResourceManager.GetString("SelectorLocation_BottomRight", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 At the taskbar 的本地化字符串。
-        /// </summary>
-        internal static string SelectorLocation_Taskbar {
-            get {
-                return ResourceManager.GetString("SelectorLocation_Taskbar", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Top Left 的本地化字符串。
-        /// </summary>
-        internal static string SelectorLocation_TopLeft {
-            get {
-                return ResourceManager.GetString("SelectorLocation_TopLeft", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Top Right 的本地化字符串。
-        /// </summary>
-        internal static string SelectorLocation_TopRight {
-            get {
-                return ResourceManager.GetString("SelectorLocation_TopRight", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 Power Line Status: 的本地化字符串。
         /// </summary>
         internal static string PowerLineRuleControl_LblPowerLineStatus {
@@ -1289,15 +1244,6 @@ namespace PowerPlanSwitcher.Translations {
         internal static string SettingsDlg_LblSelectorItemHeight {
             get {
                 return ResourceManager.GetString("SettingsDlg_LblSelectorItemHeight", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Position 的本地化字符串。
-        /// </summary>
-        internal static string SettingsDlg_LblSelectorLocation {
-            get {
-                return ResourceManager.GetString("SettingsDlg_LblSelectorLocation", resourceCulture);
             }
         }
         
