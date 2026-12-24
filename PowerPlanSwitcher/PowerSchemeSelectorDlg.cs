@@ -246,7 +246,7 @@ public partial class PowerSchemeSelectorDlg : Form
                 Text,
                 Font,
                 textRect,
-                ForeColor,
+                SelectorMenuAppearance.ReadableTextColor(ForeColor, back),
                 TextFormatFlags.Left
                 | TextFormatFlags.VerticalCenter
                 | TextFormatFlags.EndEllipsis

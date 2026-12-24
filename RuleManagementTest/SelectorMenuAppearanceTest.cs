@@ -98,6 +98,40 @@ public sealed class SelectorMenuAppearanceTest
     }
 
     [TestMethod]
+    [DataRow(0x15, 0x15, 0xFF)]
+    [DataRow(0x20, 0x20, 0xFF)]
+    [DataRow(0x70, 0x70, 0xFF)]
+    [DataRow(0xEB, 0xEB, 0x00)]
+    [DataRow(0xF5, 0xF5, 0x00)]
+    [DataRow(0xFF, 0xFF, 0x00)]
+    [DataRow(0x80, 0x70, 0xFF)]
+    [DataRow(0xF3, 0x70, 0xFF)]
+    [DataRow(0xF4, 0x70, 0xF4)]
+    [DataRow(0x76, 0xFF, 0x76)]
+    [DataRow(0x77, 0xFF, 0x00)]
+    [DataRow(0xFF, 0x20, 0xFF)]
+    [DataRow(0x00, 0xF5, 0x00)]
+    public void ReadableTextColor_SelectorRows_EnforcesMinimumContrast(
+        int text, int background, int expected)
+    {
+        static Color Gray(int value) => Color.FromArgb(value, value, value);
+
+        var result = SelectorMenuAppearance.ReadableTextColor(Gray(text), Gray(background));
+
+        Assert.AreEqual(Gray(expected).ToArgb(), result.ToArgb());
+    }
+
+    [TestMethod]
+    public void ReadableTextColor_ReadableCustomColor_KeepsOriginal() =>
+        Assert.AreEqual(Color.Yellow, SelectorMenuAppearance.ReadableTextColor(
+            Color.Yellow, Color.FromArgb(0x70, 0x70, 0x70)));
+
+    [TestMethod]
+    public void ReadableTextColor_LowContrastCustomColor_UsesWhite() =>
+        Assert.AreEqual(Color.White, SelectorMenuAppearance.ReadableTextColor(
+            Color.Green, Color.FromArgb(0x70, 0x70, 0x70)));
+
+    [TestMethod]
     [DataRow(32, 32, 144, 28, 28, 28)]
     [DataRow(96, 96, 432, 84, 84, 84)]
     [DataRow(32, 16, 20, 28, 20, 10)]
