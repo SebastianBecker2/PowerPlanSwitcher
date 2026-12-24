@@ -17,7 +17,7 @@ public partial class PowerSchemeSelectorDlg : Form
     private static Color FAMOBColor =>
         ColorThemeHelper.GetActiveColorTheme() == ColorTheme.Light
         ? Color.White
-        : Color.Black;
+        : Color.FromArgb(0x70, 0x70, 0x70);
     private static Color TlpPowerSchemesBackColor =>
         ColorThemeHelper.GetActiveColorTheme() == ColorTheme.Light
         ? Color.Silver
@@ -225,17 +225,24 @@ public partial class PowerSchemeSelectorDlg : Form
             }
 
             var x = Padding.Left;
+            var spacing = LogicalToDeviceUnits(8);
             if (Image is not null)
             {
-                var imageY = Math.Max(0, (Height - Image.Height) / 2);
-                graphics.DrawImage(Image, x, imageY, Image.Width, Image.Height);
-                x += Image.Width + LogicalToDeviceUnits(8);
+                var size = SelectorMenuAppearance.FitIcon(
+                    Image.Size,
+                    new Size(Width - x - 2 * spacing, Height));
+                if (!size.IsEmpty)
+                {
+                    var imageY = (Height - size.Height) / 2;
+                    graphics.DrawImage(Image, x, imageY, size.Width, size.Height);
+                    x += size.Width + spacing;
+                }
             }
 
             var textRect = new Rectangle(
                 x,
                 0,
-                Math.Max(0, Width - x - LogicalToDeviceUnits(8)),
+                Math.Max(0, Width - x - spacing),
                 Height);
             TextRenderer.DrawText(
                 graphics,

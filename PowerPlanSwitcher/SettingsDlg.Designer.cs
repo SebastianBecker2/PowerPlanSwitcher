@@ -715,14 +715,15 @@ namespace PowerPlanSwitcher
             // 
             // tableLayoutPanel11
             // 
+            tableLayoutPanel11.AutoScroll = true;
             tableLayoutPanel11.ColumnCount = 1;
-            tableLayoutPanel11.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tableLayoutPanel11.ColumnStyles.Add(new ColumnStyle());
             tableLayoutPanel11.Controls.Add(tableLayoutPanel13, 0, 0);
             tableLayoutPanel11.Dock = DockStyle.Fill;
             tableLayoutPanel11.Location = new Point(3, 19);
             tableLayoutPanel11.Name = "tableLayoutPanel11";
             tableLayoutPanel11.RowCount = 1;
-            tableLayoutPanel11.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanel11.RowStyles.Add(new RowStyle());
             tableLayoutPanel11.Size = new Size(262, 206);
             tableLayoutPanel11.TabIndex = 0;
             // 

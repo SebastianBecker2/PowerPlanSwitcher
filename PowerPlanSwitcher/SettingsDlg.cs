@@ -35,7 +35,6 @@ public partial class SettingsDlg : Form
 
     private readonly DpiImageScaler dpiImageScaler;
 
-    private Size SettingsDlgOriginalSize { get; set; } = Size.Empty;
     private Font? selectorMenuFont;
     private Color? selectorMenuTextColor;
     private bool rebuildingSelectorPreview;
@@ -167,14 +166,7 @@ public partial class SettingsDlg : Form
 
         if (!RestartRequired)
         {
-            if (TacSettingsCategories.SelectedTab != TapOtherSettings)
-            {
-                Settings.Default.SettingsDlgSize = Size;
-            }
-            else
-            {
-                Settings.Default.SettingsDlgSize = SettingsDlgOriginalSize;
-            }
+            Settings.Default.SettingsDlgSize = Size;
             Settings.Default.SettingsDlgSelectedTabIndex =
                 TacSettingsCategories.SelectedIndex;
             Settings.Default.Save();
@@ -289,19 +281,6 @@ public partial class SettingsDlg : Form
         object? sender,
         EventArgs e)
     {
-        if (TacSettingsCategories.SelectedTab == TapOtherSettings
-            && MaximumSize == Size.Empty)
-        {
-            SettingsDlgOriginalSize = Size;
-            MaximumSize = MinimumSize;
-        }
-        else if (TacSettingsCategories.SelectedTab != TapOtherSettings
-            && MaximumSize != Size.Empty)
-        {
-            MaximumSize = Size.Empty;
-            Size = SettingsDlgOriginalSize;
-        }
-
         UpdatePlanMenuPreviewVisibility();
     }
 

@@ -98,6 +98,25 @@ public sealed class SelectorMenuAppearanceTest
     }
 
     [TestMethod]
+    [DataRow(32, 32, 144, 28, 28, 28)]
+    [DataRow(96, 96, 432, 84, 84, 84)]
+    [DataRow(32, 16, 20, 28, 20, 10)]
+    [DataRow(16, 32, 144, 28, 14, 28)]
+    [DataRow(32, 32, 324, 50, 32, 32)]
+    [DataRow(32, 32, 0, 28, 0, 0)]
+    [DataRow(32, 32, 144, 0, 0, 0)]
+    public void FitIcon_FitsAvailableSpaceWithoutStretchingOrEnlarging(
+        int width, int height, int availableWidth, int availableHeight,
+        int expectedWidth, int expectedHeight)
+    {
+        var size = SelectorMenuAppearance.FitIcon(
+            new Size(width, height),
+            new Size(availableWidth, availableHeight));
+
+        Assert.AreEqual(new Size(expectedWidth, expectedHeight), size);
+    }
+
+    [TestMethod]
     public void FitMenuWindow_ContentFits_ReturnsContent()
     {
         var content = new Size(360, 150);
