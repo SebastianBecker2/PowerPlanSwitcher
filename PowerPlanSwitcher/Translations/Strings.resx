@@ -53,6 +53,13 @@
   <data name="PopUpLocation_Center"><value>Center</value></data>
   <data name="PopUpLocation_Off"><value>Off</value></data>
 
+  <!-- SelectorMenuLocation -->
+  <data name="SelectorLocation_Taskbar"><value>At the taskbar</value></data>
+  <data name="SelectorLocation_TopLeft"><value>Top Left</value></data>
+  <data name="SelectorLocation_TopRight"><value>Top Right</value></data>
+  <data name="SelectorLocation_BottomLeft"><value>Bottom Left</value></data>
+  <data name="SelectorLocation_BottomRight"><value>Bottom Right</value></data>
+
   <!-- AboutBox -->
   <data name="AboutBox_TitleFormat"><value>About {0}</value></data>
   <data name="AboutBox_VersionFormat"><value>Version {0}</value></data>
@@ -67,6 +74,7 @@
   <data name="SettingsDlg_BtnSelectorReset"><value>Reset</value></data>
   <data name="SettingsDlg_LblSelectorWidth"><value>Width</value></data>
   <data name="SettingsDlg_LblSelectorItemHeight"><value>Item height</value></data>
+  <data name="SettingsDlg_LblSelectorLocation"><value>Position</value></data>
   <data name="SettingsDlg_SelectorSizeFormat"><value>{0} × {1}</value></data>
   <data name="SettingsDlg_GroupHotkeyCycle"><value>Hotkey to cycle through Power Plans</value></data>
   <data name="SettingsDlg_GroupPlanMenuAppearance"><value>Appearance of Power Plan selection</value></data>
@@ -101,6 +109,18 @@
   <data name="SettingsDlg_ChbExtendedLogging"><value>Extended Logging</value></data>
   <data name="SettingsDlg_BtnOpenLogFolder"><value>Open log folder</value></data>
   <data name="SettingsDlg_BtnExportLog"><value>Export log to zip</value></data>
+  <data name="SettingsDlg_BtnExportSettings"><value>Export settings...</value></data>
+  <data name="SettingsDlg_BtnImportSettings"><value>Import settings...</value></data>
+  <data name="SettingsDlg_TitleExportSettings"><value>Export settings</value></data>
+  <data name="SettingsDlg_TitleImportSettings"><value>Import settings</value></data>
+  <data name="SettingsDlg_ExportSettingsFilter"><value>Settings files (*.config)|*.config|All files (*.*)|*.*</value></data>
+  <data name="SettingsDlg_ImportSettingsFilter"><value>Settings files (*.config)|*.config|All files (*.*)|*.*</value></data>
+  <data name="SettingsDlg_MsgImportConfirm"><value>Importing settings will replace the current settings and restart PowerPlanSwitcher. Continue?</value></data>
+  <data name="SettingsDlg_MsgImportInvalidFile"><value>The selected file is not a PowerPlanSwitcher settings export.</value></data>
+  <data name="SettingsDlg_MsgExportFailed"><value>Failed to export settings.</value></data>
+  <data name="SettingsDlg_MsgExportUnsavedChanges"><value>The settings dialog has unsaved changes. Do you want to save them before exporting? Choose No to export the last saved settings.</value></data>
+  <data name="SettingsDlg_MsgImportFailed"><value>Failed to import settings.</value></data>
+  <data name="SettingsDlg_MsgImportRestart"><value>Settings imported. PowerPlanSwitcher will now restart.</value></data>
   <data name="SettingsDlg_TitleOpenPowerPlanSettings"><value>Open power plan settings</value></data>
   <data name="SettingsDlg_MsgSelectPowerPlanFirst"><value>Select a power plan first.</value></data>
   <data name="SettingsDlg_MsgNotValidPowerPlan"><value>The selected entry is not a valid power plan.</value></data>

@@ -195,6 +195,21 @@
   <data name="PopUpLocation_Off" xml:space="preserve">
     <value>关闭</value>
   </data>
+  <data name="SelectorLocation_Taskbar" xml:space="preserve">
+    <value>任务栏</value>
+  </data>
+  <data name="SelectorLocation_TopLeft" xml:space="preserve">
+    <value>左上角</value>
+  </data>
+  <data name="SelectorLocation_TopRight" xml:space="preserve">
+    <value>右上角</value>
+  </data>
+  <data name="SelectorLocation_BottomLeft" xml:space="preserve">
+    <value>左下角</value>
+  </data>
+  <data name="SelectorLocation_BottomRight" xml:space="preserve">
+    <value>右下角</value>
+  </data>
   <data name="AboutBox_TitleFormat" xml:space="preserve">
     <value>关于 {0}</value>
   </data>
@@ -227,6 +242,9 @@
   </data>
   <data name="SettingsDlg_LblSelectorItemHeight" xml:space="preserve">
     <value>每项高度</value>
+  </data>
+  <data name="SettingsDlg_LblSelectorLocation" xml:space="preserve">
+    <value>位置</value>
   </data>
   <data name="SettingsDlg_SelectorSizeFormat" xml:space="preserve">
     <value>{0} × {1}</value>
@@ -332,6 +350,42 @@
   </data>
   <data name="SettingsDlg_BtnExportLog" xml:space="preserve">
     <value>导出日志为 zip</value>
+  </data>
+  <data name="SettingsDlg_BtnExportSettings" xml:space="preserve">
+    <value>导出设置...</value>
+  </data>
+  <data name="SettingsDlg_BtnImportSettings" xml:space="preserve">
+    <value>导入设置...</value>
+  </data>
+  <data name="SettingsDlg_TitleExportSettings" xml:space="preserve">
+    <value>导出设置</value>
+  </data>
+  <data name="SettingsDlg_TitleImportSettings" xml:space="preserve">
+    <value>导入设置</value>
+  </data>
+  <data name="SettingsDlg_ExportSettingsFilter" xml:space="preserve">
+    <value>设置文件 (*.config)|*.config|所有文件 (*.*)|*.*</value>
+  </data>
+  <data name="SettingsDlg_ImportSettingsFilter" xml:space="preserve">
+    <value>设置文件 (*.config)|*.config|所有文件 (*.*)|*.*</value>
+  </data>
+  <data name="SettingsDlg_MsgImportConfirm" xml:space="preserve">
+    <value>导入设置将替换当前设置并重新启动 PowerPlanSwitcher。是否继续？</value>
+  </data>
+  <data name="SettingsDlg_MsgImportInvalidFile" xml:space="preserve">
+    <value>所选文件不是 PowerPlanSwitcher 设置导出文件。</value>
+  </data>
+  <data name="SettingsDlg_MsgExportFailed" xml:space="preserve">
+    <value>导出设置失败。</value>
+  </data>
+  <data name="SettingsDlg_MsgExportUnsavedChanges" xml:space="preserve">
+    <value>设置对话框中有未保存的更改。是否在导出前保存？选择“否”将导出上次保存的设置。</value>
+  </data>
+  <data name="SettingsDlg_MsgImportFailed" xml:space="preserve">
+    <value>导入设置失败。</value>
+  </data>
+  <data name="SettingsDlg_MsgImportRestart" xml:space="preserve">
+    <value>设置已导入。PowerPlanSwitcher 即将重新启动。</value>
   </data>
   <data name="SettingsDlg_TitleOpenPowerPlanSettings" xml:space="preserve">
     <value>打开电源设置</value>
