@@ -87,6 +87,36 @@ internal static class SelectorMenuAppearance
             ? Color.Black
             : Color.White;
 
+    internal static Color ReadableTextColor(Color textColor, Color background)
+    {
+        // Keep the custom color when it meets the WCAG contrast ratio for normal text.
+        var text = RelativeLuminance(textColor) + 0.05;
+        var back = RelativeLuminance(background) + 0.05;
+        if (Math.Max(text, back) / Math.Min(text, back) >= 4.5)
+        {
+            return textColor;
+        }
+
+        var whiteContrast = 1.05 / back;
+        var blackContrast = back / 0.05;
+        return whiteContrast > blackContrast ? Color.White : Color.Black;
+    }
+
+    private static double RelativeLuminance(Color color)
+    {
+        static double Linear(byte channel)
+        {
+            var value = channel / 255.0;
+            return value <= 0.04045
+                ? value / 12.92
+                : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+
+        return (0.2126 * Linear(color.R))
+            + (0.7152 * Linear(color.G))
+            + (0.0722 * Linear(color.B));
+    }
+
     internal static Size FitIcon(Size icon, Size available)
     {
         if (icon.Width <= 0 || icon.Height <= 0
