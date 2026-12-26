@@ -19,6 +19,7 @@ namespace PowerPlanSwitcher
             }
             if (disposing)
             {
+                UnsubscribeFromRuleTriggerChanges();
                 DisposeSelectorPreview();
             }
             base.Dispose(disposing);
@@ -52,6 +53,7 @@ namespace PowerPlanSwitcher
             DgcRuleSchemeIcon = new DataGridViewImageColumn();
             DgcRuleSchemeName = new DataGridViewTextBoxColumn();
             DgcTriggerCount = new DataGridViewTextBoxColumn();
+            DgcApplied = new DataGridViewTextBoxColumn();
             BtnAddPowerRule = new Button();
             BtnEditPowerRule = new Button();
             BtnOpenPowerPlanSettings = new Button();
@@ -222,7 +224,7 @@ namespace PowerPlanSwitcher
             DgvRules.AllowUserToResizeColumns = false;
             DgvRules.AllowUserToResizeRows = false;
             DgvRules.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            DgvRules.Columns.AddRange(new DataGridViewColumn[] { DgcRulePriority, DgcRuleDescription, DgcRuleSchemeIcon, DgcRuleSchemeName, DgcTriggerCount });
+            DgvRules.Columns.AddRange(new DataGridViewColumn[] { DgcRulePriority, DgcRuleDescription, DgcRuleSchemeIcon, DgcRuleSchemeName, DgcTriggerCount, DgcApplied });
             tableLayoutPanel1.SetColumnSpan(DgvRules, 6);
             DgvRules.Dock = DockStyle.Fill;
             DgvRules.Location = new Point(3, 32);
@@ -234,6 +236,7 @@ namespace PowerPlanSwitcher
             DgvRules.Size = new Size(685, 312);
             DgvRules.TabIndex = 7;
             DgvRules.CellContentDoubleClick += DgvPowerRules_CellContentDoubleClick;
+            DgvRules.CellPainting += DgvRules_CellPainting;
             // 
             // DgcRulePriority
             // 
@@ -269,10 +272,20 @@ namespace PowerPlanSwitcher
             // DgcTriggerCount
             // 
             DgcTriggerCount.AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
-            DgcTriggerCount.HeaderText = "Trigger";
+            DgcTriggerCount.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            DgcTriggerCount.HeaderText = "Triggers";
             DgcTriggerCount.Name = "DgcTriggerCount";
             DgcTriggerCount.ReadOnly = true;
-            DgcTriggerCount.Width = 76;
+            DgcTriggerCount.Width = 83;
+            //
+            // DgcApplied
+            //
+            DgcApplied.AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
+            DgcApplied.HeaderCell.Style.WrapMode = DataGridViewTriState.False;
+            DgcApplied.HeaderText = "Applied";
+            DgcApplied.Name = "DgcApplied";
+            DgcApplied.ReadOnly = true;
+            DgcApplied.SortMode = DataGridViewColumnSortMode.NotSortable;
             // 
             // BtnAddPowerRule
             // 
@@ -1140,6 +1153,7 @@ namespace PowerPlanSwitcher
         private DataGridViewImageColumn DgcRuleSchemeIcon;
         private DataGridViewTextBoxColumn DgcRuleSchemeName;
         private DataGridViewTextBoxColumn DgcTriggerCount;
+        private DataGridViewTextBoxColumn DgcApplied;
         private PictureBox PibRulesOrderInfo;
         private Label LblRulesOrderHint;
     }

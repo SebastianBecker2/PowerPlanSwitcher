@@ -80,7 +80,8 @@
   <data name="SettingsDlg_DgcRulePriority"><value>#</value></data>
   <data name="SettingsDlg_DgcRuleDescription"><value>Description</value></data>
   <data name="SettingsDlg_DgcRuleSchemeName"><value>Power Plan</value></data>
-  <data name="SettingsDlg_DgcTriggerCount"><value>Trigger</value></data>
+  <data name="SettingsDlg_DgcTriggerCount"><value>Triggers</value></data>
+  <data name="SettingsDlg_DgcApplied"><value>Applied</value></data>
   <data name="SettingsDlg_BtnAddPowerRule"><value>Create new Rule</value></data>
   <data name="SettingsDlg_BtnEditPowerRule"><value>Edit selected Rule</value></data>
   <data name="SettingsDlg_BtnDeletePowerRule"><value>Delete selected Rule</value></data>

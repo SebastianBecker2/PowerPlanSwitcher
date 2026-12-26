@@ -1230,6 +1230,15 @@ namespace PowerPlanSwitcher.Translations {
         }
         
         /// <summary>
+        ///   查找类似 Applied 的本地化字符串。
+        /// </summary>
+        internal static string SettingsDlg_DgcApplied {
+            get {
+                return ResourceManager.GetString("SettingsDlg_DgcApplied", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 Icon 的本地化字符串。
         /// </summary>
         internal static string SettingsDlg_DgcIcon {
@@ -1275,7 +1284,7 @@ namespace PowerPlanSwitcher.Translations {
         }
         
         /// <summary>
-        ///   查找类似 Trigger 的本地化字符串。
+        ///   查找类似 Triggers 的本地化字符串。
         /// </summary>
         internal static string SettingsDlg_DgcTriggerCount {
             get {
