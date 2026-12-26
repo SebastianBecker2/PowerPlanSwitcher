@@ -270,6 +270,9 @@
   <data name="SettingsDlg_DgcTriggerCount" xml:space="preserve">
     <value>触发次数</value>
   </data>
+  <data name="SettingsDlg_DgcApplied" xml:space="preserve">
+    <value>已生效</value>
+  </data>
   <data name="SettingsDlg_BtnAddPowerRule" xml:space="preserve">
     <value>新建规则</value>
   </data>

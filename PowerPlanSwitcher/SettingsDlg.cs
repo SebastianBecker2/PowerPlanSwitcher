@@ -7,7 +7,6 @@ using PowerManagement;
 using Properties;
 using RuleManagement;
 using RuleManagement.Dto;
-using RuleManagement.Events;
 using RuleManagement.Rules;
 using Serilog;
 
@@ -23,7 +22,6 @@ public partial class SettingsDlg : Form
     }
 
     private readonly List<IRule> triggerSubscribedRules = [];
-    private EventHandler<TriggerChangedEventArgs>? ruleTriggerChangedHandler;
 
     private readonly List<(Guid guid, string name)> powerSchemes =
         [.. PowerSchemeOrder.Apply(
@@ -110,6 +108,7 @@ public partial class SettingsDlg : Form
         DgcRuleSchemeIcon.HeaderText = Strings.SettingsDlg_DgcIcon;
         DgcRuleSchemeName.HeaderText = Strings.SettingsDlg_DgcRuleSchemeName;
         DgcTriggerCount.HeaderText = Strings.SettingsDlg_DgcTriggerCount;
+        DgcApplied.HeaderText = Strings.SettingsDlg_DgcApplied;
 
         // Rules tab buttons
         BtnAddPowerRule.Text = Strings.SettingsDlg_BtnAddPowerRule;
@@ -193,6 +192,7 @@ public partial class SettingsDlg : Form
 
         UpdatePowerRules();
         SubscribeToRuleTriggerChanges();
+        RefreshRuleStatus();
 
         var cycleHotkey = JsonConvert.DeserializeObject<Hotkey>(
             Settings.Default.CyclePowerSchemeHotkey);
@@ -543,63 +543,114 @@ public partial class SettingsDlg : Form
             new DataGridViewTextBoxCell
             {
                 Value = rule.TriggerCount,
-            });
+            },
+            new DataGridViewTextBoxCell());
 
         return row;
     }
 
     private void SubscribeToRuleTriggerChanges()
     {
-        ruleTriggerChangedHandler ??= Rule_TriggerChanged;
-
+        RuleManager.RuleApplicationChanged += RuleStateChanged;
         foreach (var rule in RuleManager.GetRules())
         {
-            rule.TriggerChanged += ruleTriggerChangedHandler;
+            rule.TriggerChanged += RuleStateChanged;
             triggerSubscribedRules.Add(rule);
         }
     }
 
     private void UnsubscribeFromRuleTriggerChanges()
     {
-        if (ruleTriggerChangedHandler is null)
-        {
-            return;
-        }
-
+        RuleManager.RuleApplicationChanged -= RuleStateChanged;
         foreach (var rule in triggerSubscribedRules)
         {
-            rule.TriggerChanged -= ruleTriggerChangedHandler;
+            rule.TriggerChanged -= RuleStateChanged;
         }
 
         triggerSubscribedRules.Clear();
     }
 
-    private void Rule_TriggerChanged(object? sender, TriggerChangedEventArgs e)
+    private void RuleStateChanged(object? sender, EventArgs e)
     {
-        void UpdateRow()
+        if (!IsHandleCreated || Disposing || IsDisposed)
         {
-            foreach (DataGridViewRow row in DgvRules.Rows)
-            {
-                if (row.Tag is not RuleWrapper wrapper
-                    || !ReferenceEquals(wrapper.LiveRule, e.Rule))
-                {
-                    continue;
-                }
-
-                wrapper.TriggerCount = e.Rule.TriggerCount;
-                row.Cells["DgcTriggerCount"].Value = e.Rule.TriggerCount;
-                return;
-            }
+            return;
         }
 
         if (InvokeRequired)
         {
-            BeginInvoke(UpdateRow);
+            try
+            {
+                _ = BeginInvoke(RefreshRuleStatus);
+            }
+            catch (InvalidOperationException) when (!IsHandleCreated || Disposing || IsDisposed)
+            {
+                // The dialog closed between the handle check and BeginInvoke.
+            }
+            return;
         }
-        else
+
+        RefreshRuleStatus();
+    }
+
+    private void RefreshRuleStatus()
+    {
+        if (Disposing || IsDisposed || triggerSubscribedRules.Count == 0)
         {
-            UpdateRow();
+            return;
         }
+
+        // Unsaved row order can differ from the order used by the rule manager.
+        var applied = RuleManager.AppliedRule;
+        foreach (DataGridViewRow row in DgvRules.Rows)
+        {
+            if (row.Tag is not RuleWrapper { LiveRule: { } rule } wrapper)
+            {
+                continue;
+            }
+
+            var count = rule.TriggerCount;
+            if (wrapper.TriggerCount != count)
+            {
+                wrapper.TriggerCount = count;
+                row.Cells[DgcTriggerCount.Index].Value = count;
+            }
+
+            var cell = row.Cells[DgcApplied.Index];
+            var isApplied = ReferenceEquals(rule, applied);
+            if (isApplied != (cell.Value is not null))
+            {
+                cell.Value = isApplied ? DgcApplied.HeaderText : null;
+            }
+        }
+    }
+
+    private void DgvRules_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
+    {
+        if (e.ColumnIndex != DgcApplied.Index || e.RowIndex < 0 || e.Value is null
+            || (e.PaintParts & DataGridViewPaintParts.ContentForeground) == 0
+            || e.Graphics is null || e.CellStyle is null)
+        {
+            return;
+        }
+
+        // Keep the localized cell value for accessibility and paint only the dot.
+        e.Paint(e.ClipBounds, e.PaintParts & ~DataGridViewPaintParts.ContentForeground);
+        var selected = (e.State & DataGridViewElementStates.Selected) != 0;
+        var color = Application.IsDarkModeEnabled ? Color.LightGreen : Color.Green;
+        if (selected || SystemInformation.HighContrast)
+        {
+            color = selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
+        }
+        var bounds = e.CellBounds;
+        var size = Math.Min(bounds.Width, bounds.Height) / 2;
+        using var brush = new SolidBrush(color);
+        var smoothing = e.Graphics.SmoothingMode;
+        e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        e.Graphics.FillEllipse(brush, bounds.X + ((bounds.Width - size) / 2),
+            bounds.Y + ((bounds.Height - size) / 2), size, size);
+        e.Graphics.SmoothingMode = smoothing;
+        e.Handled = true;
     }
 
     private void UpdatePowerRules()
@@ -688,9 +739,12 @@ public partial class SettingsDlg : Form
 
         using var dlg = new RuleDlg
         {
-            RuleDto = rule.Dto,
+            // Rule editors modify their input in place. Keep draft edits off the live rule.
+            RuleDto = (IRuleDto?)JsonConvert.DeserializeObject(
+                JsonConvert.SerializeObject(rule.Dto), rule.Dto.GetType()),
         };
-        if (dlg.ShowDialog() != DialogResult.OK)
+        if (dlg.ShowDialog() != DialogResult.OK || dlg.RuleDto is null
+            || RuleListsEqual([rule.Dto], [dlg.RuleDto]))
         {
             return;
         }
