@@ -35,6 +35,88 @@ public sealed class SettingsDlgUnsavedChangesTest
     }
 
     [TestMethod]
+    public void RuleListsEqual_ProcessPatternDifferingOnlyByCase_ReturnsTrue()
+    {
+        var schemeGuid = Guid.NewGuid();
+        IRuleDto[] left =
+        [
+            new ProcessRuleDto
+            {
+                Pattern = @"C:\Games\HandBrake.exe",
+                Type = ComparisonType.Exact,
+                SchemeGuid = schemeGuid,
+            },
+        ];
+        IRuleDto[] right =
+        [
+            new ProcessRuleDto
+            {
+                Pattern = @"c:\games\handbrake.exe",
+                Type = ComparisonType.Exact,
+                SchemeGuid = schemeGuid,
+            },
+        ];
+
+        Assert.IsTrue(SettingsDlg.RuleListsEqual(left, right));
+    }
+
+    [TestMethod]
+    public void RuleListsEqual_DifferentProcessPattern_ReturnsFalse()
+    {
+        var schemeGuid = Guid.NewGuid();
+        IRuleDto[] left =
+        [
+            new ProcessRuleDto
+            {
+                Pattern = @"C:\Games\HandBrake.exe",
+                Type = ComparisonType.Exact,
+                SchemeGuid = schemeGuid,
+            },
+        ];
+        IRuleDto[] right =
+        [
+            new ProcessRuleDto
+            {
+                Pattern = @"C:\Games\Affinity.exe",
+                Type = ComparisonType.Exact,
+                SchemeGuid = schemeGuid,
+            },
+        ];
+
+        Assert.IsFalse(SettingsDlg.RuleListsEqual(left, right));
+    }
+
+    [TestMethod]
+    public void RuleListsEqual_CommandPathDifferingOnlyByCase_ReturnsTrue()
+    {
+        var schemeGuid = Guid.NewGuid();
+        IRuleDto[] left =
+        [
+            new ProcessRuleDto
+            {
+                Pattern = @"C:\app.exe",
+                Type = ComparisonType.Exact,
+                SchemeGuid = schemeGuid,
+                ActivationCommandEnabled = true,
+                ActivationCommandPath = @"C:\Tools\FanControl.exe",
+            },
+        ];
+        IRuleDto[] right =
+        [
+            new ProcessRuleDto
+            {
+                Pattern = @"C:\app.exe",
+                Type = ComparisonType.Exact,
+                SchemeGuid = schemeGuid,
+                ActivationCommandEnabled = true,
+                ActivationCommandPath = @"c:\tools\fancontrol.exe",
+            },
+        ];
+
+        Assert.IsTrue(SettingsDlg.RuleListsEqual(left, right));
+    }
+
+    [TestMethod]
     public void RuleListsEqual_EditedRule_ReturnsFalse()
     {
         var schemeGuid = Guid.NewGuid();

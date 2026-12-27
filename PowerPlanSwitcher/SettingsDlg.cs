@@ -1,6 +1,7 @@
 namespace PowerPlanSwitcher;
 
 using System.Data;
+using System.Drawing.Drawing2D;
 using Autofac;
 using Newtonsoft.Json;
 using PowerManagement;
@@ -485,14 +486,31 @@ public partial class SettingsDlg : Form
         for (var index = 0; index < left.Count; index++)
         {
             if (left[index].GetType() != right[index].GetType()
-                || JsonConvert.SerializeObject(left[index])
-                    != JsonConvert.SerializeObject(right[index]))
+                || SerializeRuleDtoForCompare(left[index])
+                    != SerializeRuleDtoForCompare(right[index]))
             {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static string SerializeRuleDtoForCompare(IRuleDto dto)
+    {
+        var clone = (IRuleDto)JsonConvert.DeserializeObject(
+            JsonConvert.SerializeObject(dto), dto.GetType())!;
+
+        if (clone is ProcessRuleDto process)
+        {
+            process.Pattern = (process.Pattern ?? "").ToLowerInvariant();
+        }
+
+        clone.ActivationCommandPath =
+            (clone.ActivationCommandPath ?? "").ToLowerInvariant();
+        clone.DeactivationCommandPath =
+            (clone.DeactivationCommandPath ?? "").ToLowerInvariant();
+        return JsonConvert.SerializeObject(clone);
     }
 
     internal static bool SchemeIconsEqual(Image? left, Image? right)
@@ -627,9 +645,23 @@ public partial class SettingsDlg : Form
 
     private void DgvRules_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
     {
-        if (e.ColumnIndex != DgcApplied.Index || e.RowIndex < 0 || e.Value is null
+        if (e.ColumnIndex != DgcApplied.Index || e.RowIndex < 0
             || (e.PaintParts & DataGridViewPaintParts.ContentForeground) == 0
             || e.Graphics is null || e.CellStyle is null)
+        {
+            return;
+        }
+
+        // Draft rows have no live rule, so applied/not-applied would be a lie.
+        if (DgvRules.Rows[e.RowIndex].Tag is RuleWrapper { LiveRule: null })
+        {
+            e.Paint(e.ClipBounds, e.PaintParts & ~DataGridViewPaintParts.ContentForeground);
+            PaintUnavailableAppliedCell(e);
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Value is null)
         {
             return;
         }
@@ -646,11 +678,31 @@ public partial class SettingsDlg : Form
         var size = Math.Min(bounds.Width, bounds.Height) / 2;
         using var brush = new SolidBrush(color);
         var smoothing = e.Graphics.SmoothingMode;
-        e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         e.Graphics.FillEllipse(brush, bounds.X + ((bounds.Width - size) / 2),
             bounds.Y + ((bounds.Height - size) / 2), size, size);
         e.Graphics.SmoothingMode = smoothing;
         e.Handled = true;
+    }
+
+    private static void PaintUnavailableAppliedCell(DataGridViewCellPaintingEventArgs e)
+    {
+        var selected = (e.State & DataGridViewElementStates.Selected) != 0;
+        var back = selected ? e.CellStyle!.SelectionBackColor : e.CellStyle!.BackColor;
+        Color hatch;
+        if (SystemInformation.HighContrast || selected)
+        {
+            hatch = selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
+        }
+        else
+        {
+            hatch = Application.IsDarkModeEnabled
+                ? Color.FromArgb(160, 160, 160)
+                : Color.FromArgb(140, 140, 140);
+        }
+
+        using var brush = new HatchBrush(HatchStyle.ForwardDiagonal, hatch, back);
+        e.Graphics!.FillRectangle(brush, Rectangle.Inflate(e.CellBounds, -1, -1));
     }
 
     private void UpdatePowerRules()
