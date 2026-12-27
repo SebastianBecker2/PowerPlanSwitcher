@@ -270,6 +270,9 @@
   <data name="SettingsDlg_DgcTriggerCount" xml:space="preserve">
     <value>トリガー回数</value>
   </data>
+  <data name="SettingsDlg_DgcApplied" xml:space="preserve">
+    <value>適用中</value>
+  </data>
   <data name="SettingsDlg_BtnAddPowerRule" xml:space="preserve">
     <value>ルールの新規作成</value>
   </data>
